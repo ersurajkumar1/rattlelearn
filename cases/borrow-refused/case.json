@@ -1,0 +1,7 @@
+{
+  "target": "borrows",
+  "expect": "refused",
+  "lesson": "ownership/borrowing",
+  "message": ["this is read while it is mutably borrowed"],
+  "about": "The broken version from the lesson. The struct comes from the original test."
+}

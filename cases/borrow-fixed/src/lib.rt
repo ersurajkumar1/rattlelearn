@@ -1,0 +1,4 @@
+#[derive(Clone, Copy)]
+struct Pair { a: u8, b: u8 }
+
+fn field_then_whole(p: &mut Pair) { let a = &mut p.a; *a = 2; let _q = *p; }

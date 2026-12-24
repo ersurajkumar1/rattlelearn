@@ -1,0 +1,5 @@
+{
+  "target": "a",
+  "expect": "proved",
+  "about": "Control for max-planted-bug: the same files with the right body."
+}

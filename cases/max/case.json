@@ -1,0 +1,7 @@
+{
+  "target": "a",
+  "expect": "proved",
+  "lesson": "contracts/requires-and-ensures",
+  "from_lesson": ["src/lib.rt", "specs/Lib.antt", "proofs/Lib.antt"],
+  "about": "The first contract of the course, with its proof."
+}

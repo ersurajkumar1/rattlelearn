@@ -1,0 +1,6 @@
+{
+  "target": "borrows",
+  "expect": "proved",
+  "lesson": "ownership/borrowing",
+  "about": "The fixed version from the lesson, and the control for borrow-refused."
+}

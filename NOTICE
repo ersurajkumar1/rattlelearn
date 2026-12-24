@@ -1,0 +1,12 @@
+RattleLearn checks
+
+This repository includes code adapted from Rattle (https://github.com/anthropics/rattle),
+Copyright 2026 Anthropic PBC, licensed under the Apache License 2.0:
+
+- cases/max, cases/max-default-tactic and cases/max-planted-bug: from rattle/tests/programs/separate/a.
+  The planted bug and the default tactic are our changes.
+- cases/borrow-refused and cases/borrow-fixed: from rattle/third_party/rust/compiler/borrowck/tests/loans.rt,
+  which has its origin in the Rust project (Apache License 2.0 or MIT). See Rattle's NOTICE file.
+
+cases/hello is adapted from the example in setup-rattle (https://github.com/CS21B043/setup-rattle),
+licensed under the Apache License 2.0.

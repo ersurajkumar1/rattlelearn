@@ -1,0 +1,6 @@
+{
+  "target": "hello",
+  "expect": "output",
+  "stdout": "Hello from Rattle: 1 + 2 + ... + 100 = 5050\n",
+  "about": "The setup works: a small program builds with proofs and runs."
+}

@@ -1,0 +1,3 @@
+"""Test cases for the lessons on rattlelearn.com. CI points `rattle` at the sources with --override_module."""
+
+bazel_dep(name = "rattle")

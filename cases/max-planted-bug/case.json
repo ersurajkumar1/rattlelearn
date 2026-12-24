@@ -1,0 +1,6 @@
+{
+  "target": "a",
+  "expect": "refused",
+  "message": ["goal returns"],
+  "about": "The body returns the smaller number, so the goal for the contract has to stay open."
+}

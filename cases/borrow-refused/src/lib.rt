@@ -1,0 +1,4 @@
+#[derive(Clone, Copy)]
+struct Pair { a: u8, b: u8 }
+
+fn bad_field_and_whole(p: &mut Pair) { let a = &mut p.a; let _q = *p; *a = 2; }
