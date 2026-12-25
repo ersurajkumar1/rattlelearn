@@ -176,6 +176,87 @@
       ]
     },
     {
+      "name": "task-place-for",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          null,
+          "\npub fn place_for(items: &[u32], wanted: u32) -> usize\n    requires sorted { specs.IsSorted items.now }\n    ensures before { (j x : ℕ) → j < result → specs.At items.now j x → x < wanted }\n    ensures after { (j x : ℕ) → result ≤ j → specs.At items.now j x → wanted ≤ x }\n    ensures inside { result ≤ length items.now }\n{\n    loop {}\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-permutations",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/proofs/Order.antt",
+          null,
+          "\npub two_swaps : (a b c : List ℕ) → SameItems b a → SameItems c b → SameItems c a\ntwo_swaps _ _ _ first second = Perm.trans second first\n\npub back : (a b : List ℕ) → SameItems b a → SameItems a b\nback _ _ first = Perm.symm first\n"
+        ],
+        [
+          "ordered/proofs/Order.antt",
+          "from Rattle.ordered.specs use At, ",
+          "use std.List.Perm\nfrom Rattle.ordered.specs use At, SameItems, "
+        ]
+      ]
+    },
+    {
+      "name": "lemma-without-the-order",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "order"
+      ],
+      "changes": [
+        [
+          "ordered/proofs/Order.antt",
+          "    → y ≤ x\n    → IsSortedBut place",
+          "    → IsSortedBut place"
+        ],
+        [
+          "ordered/proofs/Order.antt",
+          "within at_x at_y less gap",
+          "within at_x at_y gap"
+        ],
+        [
+          "ordered/proofs/Order.antt",
+          "(low.1, late.1, less)",
+          "(low.1, late.1)"
+        ]
+      ]
+    },
+    {
+      "name": "old-middle-for-any-item",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "overflow_add"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          null,
+          "\npub fn middle_of<T>(items: &[T], low: usize, high: usize) -> usize\n    requires { low ≤ high × high ≤ length items.now }\n{\n    (low + high) / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "new-middle-for-any-item",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          null,
+          "\npub fn middle_of<T>(items: &[T], low: usize, high: usize) -> usize\n    requires { low ≤ high × high ≤ length items.now }\n{\n    let half = (high - low) / 2;\n    low + half\n}\n"
+        ]
+      ]
+    },
+    {
       "name": "task-contains-sorted",
       "target": "//ordered",
       "expect": "proved",

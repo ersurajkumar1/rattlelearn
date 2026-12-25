@@ -31,6 +31,87 @@
       ]
     },
     {
+      "name": "plus-and-zeros",
+      "target": "//editor",
+      "expect": "output",
+      "run": "bazel-bin/editor/editor",
+      "stdout": "font 16, tab 4\nfont 16, tab 4\n",
+      "changes": [
+        [
+          "editor/src/main.rt",
+          "    show(\"# my editor\\nfont=16\\n\\ntab=2\");\n    show(\"tab=8\");\n    show(\"font=12\\ntab 4\");\n    show(\"font=20\\nfont=500\");\n",
+          "    show(\"font=+16\");\n    show(\"font=016\");\n"
+        ]
+      ]
+    },
+    {
+      "name": "plain-line-plus-1",
+      "target": "//editor",
+      "expect": "refused",
+      "message": [
+        "overflow_add-line"
+      ],
+      "changes": [
+        [
+          "editor/src/main.rt",
+          "line.saturating_add(1)",
+          "line + 1"
+        ]
+      ]
+    },
+    {
+      "name": "cuts-the-windows-ending",
+      "target": "//settings",
+      "expect": "refused",
+      "message": [
+        "settings/proofs/Lib.antt"
+      ],
+      "changes": [
+        [
+          "settings/src/lib.rt",
+          "read_line(line, settings)",
+          "read_line(line.strip_suffix(\"\\r\").unwrap_or(line), settings)"
+        ]
+      ]
+    },
+    {
+      "name": "task-mistake-type",
+      "target": "//settings",
+      "expect": "proved",
+      "changes": [
+        [
+          "settings/src/lib.rt",
+          null,
+          "\npub enum Mistake {\n    UnknownKey(usize),\n    BadNumber(usize),\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "lemma-without-the-limit",
+      "target": "//settings",
+      "expect": "refused",
+      "message": [
+        "settings/proofs/Lines.antt"
+      ],
+      "changes": [
+        [
+          "settings/proofs/Lines.antt",
+          "    → high ≤ 2 ^ 32 - 1\n    → Gives line key low high n\n    → read",
+          "    → Gives line key low high n\n    → read"
+        ],
+        [
+          "settings/proofs/Lines.antt",
+          "must_read key line rest _ _ n _ after parses fits (value",
+          "must_read key line rest _ _ n _ after parses (value"
+        ],
+        [
+          "settings/proofs/Lines.antt",
+          "omega only (below, fits)",
+          "omega only below"
+        ]
+      ]
+    },
+    {
       "name": "reads-a-file",
       "target": "//editor",
       "expect": "output",

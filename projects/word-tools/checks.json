@@ -32,6 +32,28 @@
       "changes": []
     },
     {
+      "name": "wc-nothing",
+      "target": "//wc",
+      "expect": "output",
+      "run": "printf '' | bazel-bin/wc/wc",
+      "stdout": "0 0\n",
+      "changes": []
+    },
+    {
+      "name": "wc-forgets-the-slice",
+      "target": "//wc",
+      "expect": "output",
+      "run": "printf 'a\\nb\\n' | bazel-bin/wc/wc | grep -c '^2 4$'",
+      "stdout": "0\n",
+      "changes": [
+        [
+          "wc/src/main.rt",
+          "&buffer[..count]",
+          "&buffer"
+        ]
+      ]
+    },
+    {
       "name": "count-starts-at-1",
       "target": "//counting",
       "expect": "refused",
