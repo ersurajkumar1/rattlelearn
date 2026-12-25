@@ -10,3 +10,9 @@ Copyright 2026 Anthropic PBC, licensed under the Apache License 2.0:
 
 cases/hello is adapted from the example in setup-rattle (https://github.com/CS21B043/setup-rattle),
 licensed under the Apache License 2.0.
+
+projects/part-0-first-steps, projects/part-1-basics and projects/part-4-rust-dialect include short pieces adapted from
+Rattle's guide, tests and examples. Two whole programs are in projects/part-4-rust-dialect: game (from
+rattle/tests/first_programs/tic_tac_toe) and words (from rattle/tests/first_programs/word_frequency). Some pieces come from
+rattle/third_party/rust/tests and rattle/third_party/rust/compiler/borrowck/tests, which have their origin in the Rust
+project (Apache License 2.0 or MIT). See Rattle's NOTICE file. The changes to them are ours.

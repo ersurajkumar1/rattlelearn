@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [part-0-first-steps, part-1-basics, part-4-rust-dialect, setup-commands, antt-tools, repository-code, repository-examples]
+        name: [small-bank, word-tools, sorted-search, editor-config, ticket-counter, part-0-first-steps, part-1-basics, part-4-rust-dialect, setup-commands, antt-tools, repository-code, repository-examples]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

@@ -214,6 +214,25 @@
       ]
     },
     {
+      "name": "unproved-incremental",
+      "in_rattle": true,
+      "command": "(sleep 5; echo; sleep 5) | timeout 30 build/rattle build --unproved --incremental --crate-name bank --output build/bank \\\n    --library-crates core,os,access,heap,global,alloc,std \\\n    $(for c in core os access heap global alloc std; do echo $c=bazel-bin/library/$c/$c.rti; done) \\\n    bank=tests/first_programs/bank/src/main.rt,core,std; code=$?; test $code = 0 -o $code = 124 && build/bank | tail -1",
+      "expect": "output",
+      "changes": [],
+      "stdout": "total: 150.50\n"
+    },
+    {
+      "name": "outside-project",
+      "in_rattle": true,
+      "command": "rm -rf /tmp/outside && cp -r tests/outside /tmp/outside && HERE=\"$PWD\" && cd /tmp/outside && sed -i \"s#\\.\\./\\.\\.#$HERE#\" MODULE.bazel && sed -i \"s#%workspace%/\\.\\./\\.\\.#$HERE#\" .bazelrc && cat MODULE.bazel .bazelrc && bazel build //...",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "local_path_override"
+      ],
+      "show": true
+    },
+    {
       "name": "format",
       "in_rattle": true,
       "command": "mkdir -p /tmp/fmt/src && printf 'fn   half(n:u32)->u32\\n  ensures {  result ≡ n  }\\n{ n/2 }\\n' > /tmp/fmt/src/main.rt && OLD=\"$PWD\" && cd /tmp/fmt && FILE=\"$PWD/src/main.rt\" && cd \"$OLD\" && bazel run //tools/format/cli:rattle_format -- \"$FILE\" 1>&2 && cat /tmp/fmt/src/main.rt",

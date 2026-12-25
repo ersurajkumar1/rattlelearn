@@ -1812,6 +1812,33 @@
           "\nfn main() {\n    println!(\"{:?} {:?}\", before(0), before(5));\n    println!(\"{}\", dial_setting(7, true, false));\n}\n"
         ]
       ]
+    },
+    {
+      "name": "module-in-its-folder",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod header;\n"
+        ],
+        [
+          "plain/src/header.rt",
+          null,
+          "mod codes;\n\npub(crate) const BOTH: usize = codes::LONGEST + 30;\n"
+        ],
+        [
+          "plain/src/header/codes.rt",
+          null,
+          "pub(crate) const LONGEST: usize = 286;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn same_crate() -> usize {\n    crate::header::BOTH\n}\n"
+        ]
+      ]
     }
   ]
 }

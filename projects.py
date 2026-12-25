@@ -69,6 +69,7 @@ def run(name: str, only: list[str]) -> list[str]:
         try:
             for file, text in apply(files, check["changes"]).items():
                 if files.get(file) != text:
+                    (folder / file).parent.mkdir(exist_ok=True)
                     (folder / file).write_text(text)
             override = [] if check.get("in_rattle") else [f"--override_module=rattle={rattle}"]
             build = shell(check.get("command") or ["bazel", "build", *override, *check["target"].split()], folder, 5400)

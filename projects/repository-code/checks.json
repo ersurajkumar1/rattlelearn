@@ -458,6 +458,69 @@
           "{ result ≡ value }\n{\n    0"
         ]
       ]
+    },
+    {
+      "name": "bug-tally-count",
+      "in_rattle": true,
+      "target": "//tests/programs/separate/a",
+      "expect": "refused",
+      "message": [
+        "impl-Tally-count"
+      ],
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "{ result ≡ self.now }\n    {\n        self.count",
+          "{ result ≡ self.now }\n    {\n        0"
+        ]
+      ]
+    },
+    {
+      "name": "life-with-20-columns",
+      "in_rattle": true,
+      "command": "bazel run //tests/first_programs/life | sed -n 2p",
+      "expect": "output",
+      "changes": [
+        [
+          "tests/first_programs/life/src/main.rt",
+          "const WIDTH: usize = 8;",
+          "const WIDTH: usize = 20;"
+        ]
+      ],
+      "stdout": ".#..................\n"
+    },
+    {
+      "name": "maze-with-a-gap",
+      "in_rattle": true,
+      "command": "bazel build //tests/first_programs/maze 1>&2 && { bazel-bin/tests/first_programs/maze/maze > /dev/null; echo \"status $?\"; }",
+      "expect": "output",
+      "changes": [
+        [
+          "tests/first_programs/maze/src/main.rt",
+          "const MAZE: [&str; 7] = [\n    \"###########\",",
+          "const MAZE: [&str; 7] = [\n    \"# #########\","
+        ]
+      ],
+      "stdout": "status 132\n"
+    },
+    {
+      "name": "lend-a-book",
+      "in_rattle": true,
+      "command": "bazel run //tests/first_programs/library_loans | head -2",
+      "expect": "output",
+      "changes": [
+        [
+          "tests/first_programs/library_loans/src/main.rt",
+          "[(\"garden birds\", 101), (\"Garden Birds\", 102), (\"Moon Maps\", 103)]",
+          "[(\"garden birds\", 5), (\"Garden Birds\", 6)]"
+        ],
+        [
+          "tests/first_programs/library_loans/src/main.rt",
+          "library.check_out(title, card, 3)",
+          "library.check_out(title, card, card + 5)"
+        ]
+      ],
+      "stdout": "Card 5: enjoy, due on day 24\nCard 6: sorry, \"Garden Birds\" is already out\n"
     }
   ]
 }

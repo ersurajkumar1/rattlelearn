@@ -30,13 +30,50 @@
       "target": "//greeting",
       "expect": "refused",
       "message": [
-        "bazel/rules.bzl"
+        "'//bazel:rules.bzl' does not have one"
       ],
       "changes": [
         [
           "greeting/BUILD.bazel",
           "load(\"@rattle//bazel:rules.bzl\", \"rattle_library\")",
           "load(\"//bazel:rules.bzl\", \"rattle_library\")"
+        ]
+      ]
+    },
+    {
+      "name": "pub-crate-stops-at-the-crate",
+      "target": "//app",
+      "expect": "refused",
+      "message": [
+        "private"
+      ],
+      "changes": [
+        [
+          "greeting/src/lib.rt",
+          null,
+          "\npub(crate) const BOTH: usize = 316;\n"
+        ],
+        [
+          "app/src/main.rt",
+          null,
+          "\nfn both() -> usize {\n    greeting::BOTH\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "pub-crosses-it",
+      "target": "//app",
+      "expect": "proved",
+      "changes": [
+        [
+          "greeting/src/lib.rt",
+          null,
+          "\npub const BOTH: usize = 316;\n"
+        ],
+        [
+          "app/src/main.rt",
+          null,
+          "\nfn both() -> usize {\n    greeting::BOTH\n}\n"
         ]
       ]
     },

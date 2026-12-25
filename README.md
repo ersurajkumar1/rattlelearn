@@ -3,7 +3,8 @@
 Test cases for the code in the lessons on [RattleLearn](https://rattlelearn.com), a free tutorial for the
 [Rattle](https://github.com/anthropics/rattle) programming language. Each case is built with a real Rattle compiler.
 
-**Status: in progress.** It has six small cases, and the five projects of the course. Most lessons aren't tested yet.
+**Status: in progress.** Tested so far: the setup commands, Part 1 (language basics), Part 4 (the Rust dialect), most of Part 0, and the
+five projects of the course. The other lessons come next.
 
 RattleLearn is an independent community project. It isn't affiliated with or endorsed by Anthropic.
 
@@ -22,6 +23,14 @@ A broken example has to fail for the right reason, so a missing file doesn't cou
 Each folder in `projects/` is a whole project, put together from the code in its lessons. Its `checks.json` lists the
 builds: the project itself, answers to tasks, and planted bugs that Rattle has to refuse. `projects.py` runs them.
 The text in `message` shows where a planted bug was caught: an open goal, or the line of the proof that no longer fits.
+
+The other folders in `projects/` test lessons and commands:
+
+| Folder | What it tests |
+|---|---|
+| `part-0-first-steps`, `part-1-basics`, `part-4-rust-dialect` | Our own code in these parts: the broken and the fixed version of each common mistake, the answers to the tasks, and the results we predict |
+| `setup-commands`, `antt-tools` | The commands in the setup lessons, run in Rattle's own folder |
+| `repository-code`, `repository-examples` | The code that the lessons quote from Rattle's repository, and planted bugs in it |
 
 Changes are tried on the branch `try` first.
 
