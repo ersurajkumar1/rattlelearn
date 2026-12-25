@@ -1404,16 +1404,42 @@
     },
     {
       "name": "call-through-a-unique-dyn",
-      "target": "//plain",
+      "target": "//dialect",
       "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn calls_through_unique(f: &mut dyn FnMut(u8)) { f(1) }\n"
+        ]
+      ]
+    },
+    {
+      "name": "call-that-may-require-something",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal f-requires"
+      ],
       "changes": [
         [
           "plain/src/lib.rt",
           null,
           "\nfn calls_through_unique(f: &mut dyn FnMut(u8)) { f(1) }\n"
         ]
-      ],
-      "show": true
+      ]
+    },
+    {
+      "name": "call-that-requires-nothing",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn calls_through_unique(f: &mut (dyn FnMut(u8) + Unconditional)) { f(1) }\n"
+        ]
+      ]
     },
     {
       "name": "print-all",

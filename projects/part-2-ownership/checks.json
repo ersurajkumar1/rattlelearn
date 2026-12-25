@@ -755,7 +755,7 @@
       "target": "//plain",
       "expect": "refused",
       "message": [
-        "this type has a written `Drop`"
+        "this type has a destructor, so a pattern can't take it apart"
       ],
       "changes": [
         [
@@ -1002,6 +1002,25 @@
           "script/src/main.rt",
           null,
           "\nuse std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Noisy(u8);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nstruct Team {\n    _name: Noisy,\n    member: RefCell<Option<Rc<Member>>>,\n}\n\nstruct Member {\n    _name: Noisy,\n    team: RefCell<Option<Weak<Team>>>,\n}\n\nfn main() {\n    let team = Rc::new(Team { _name: Noisy(1), member: RefCell::new(None) });\n    let member = Rc::new(Member { _name: Noisy(2), team: RefCell::new(None) });\n    *team.member.borrow_mut() = Some(Rc::clone(&member));\n    *member.team.borrow_mut() = Some(Rc::downgrade(&team));\n    println!(\"{} {}\", Rc::strong_count(&team), Rc::strong_count(&member));\n    drop(member);\n    drop(team);\n    println!(\"end\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "compared-cycle-overflows",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 133\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nuse std::cell::RefCell;\nuse std::rc::Rc;\n\n#[derive(PartialEq)]\nstruct Knot(RefCell<Option<Rc<Knot>>>);\n\nfn knot() -> Rc<Knot> {\n    let it = Rc::new(Knot(RefCell::new(None)));\n    *it.0.borrow_mut() = Some(Rc::clone(&it));\n    it\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let is_equal = knot() == knot();\n    println!(\"{is_equal}\");\n}\n"
         ]
       ]
     },
