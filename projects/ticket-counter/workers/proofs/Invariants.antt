@@ -13,7 +13,7 @@ work = record {
   loop-turns = λ now.
       (now.turns ≤ length now.jobs.now)
       × AreRight now.jobs.now now.done;
-  loop-turns-measure = λ now. length now.jobs.now - now.turns;
+  loop-turns-measure = λ now. length now.jobs - now.turns;
 }
 
 abbrev pub run {𝓁} : run-given {𝓁}

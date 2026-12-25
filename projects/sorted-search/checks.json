@@ -36,7 +36,7 @@
       "target": "//ordered",
       "expect": "refused",
       "message": [
-        "loop-low-preserved"
+        "known.if-found-wanted-2.low ≤ known.if-found-wanted-2.high"
       ],
       "changes": [
         [
@@ -51,7 +51,7 @@
       "target": "//ordered",
       "expect": "refused",
       "message": [
-        "loop-low-init"
+        "nothing_yet known.args.items.now"
       ],
       "changes": [
         [
@@ -81,7 +81,7 @@
       "target": "//ordered",
       "expect": "refused",
       "message": [
-        "loop-low-preserved"
+        "(λ less. (grind, grind))"
       ],
       "changes": [
         [
@@ -108,7 +108,7 @@
       "target": "//ordered",
       "expect": "refused",
       "message": [
-        "sorted"
+        "inr way ↦ grind"
       ],
       "changes": [
         [

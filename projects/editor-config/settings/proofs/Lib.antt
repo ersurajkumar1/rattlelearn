@@ -80,11 +80,13 @@ parse-loop-rest-preserved known =
     let (cut, first) = rw known.in-Some.is at known.split_once.ensures.value in
     let does = of_some (Does _ it.settings) _ known.read_line-next.result _
       known.read_line-next.ensures.value grind in
+    let counted : known.done.result ≡ it.done + 1 = grind in
     (omega (it.invariant.0, shorter _ _ cut _ first),
-      one_more it.done it.rest.now _ cut _ it.settings _
-        it.invariant.1
-        first
-        does)
+      rw counted
+        (one_more it.done it.rest.now _ cut _ it.settings _
+          it.invariant.1
+          first
+          does))
 
 pub parse-loop-rest-smaller {𝓁} : needs.parse-loop-rest-smaller-goal {𝓁}
 parse-loop-rest-smaller known =

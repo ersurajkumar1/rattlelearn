@@ -49,7 +49,7 @@
         ],
         [
           "workers/proofs/Invariants.antt",
-          "abbrev pub work {𝓁} : work-given {𝓁, _}\nwork = record {\n  loop-turns = λ now.\n      (now.turns ≤ length now.jobs.now)\n      × AreRight now.jobs.now now.done;\n  loop-turns-measure = λ now. length now.jobs.now - now.turns;\n}\n\n",
+          "abbrev pub work {𝓁} : work-given {𝓁, _}\nwork = record {\n  loop-turns = λ now.\n      (now.turns ≤ length now.jobs.now)\n      × AreRight now.jobs.now now.done;\n  loop-turns-measure = λ now. length now.jobs - now.turns;\n}\n\n",
           ""
         ],
         [
@@ -79,7 +79,7 @@
       "target": "//workers",
       "expect": "refused",
       "message": [
-        "work-loop-turns-preserved"
+        "one_more _ _ _ _ it.invariant.1"
       ],
       "changes": [
         [
@@ -101,6 +101,36 @@
           "workers/src/lib.rt",
           "total_if { 2 < this-call.lock_limit }",
           "total_if { 1 < this-call.lock_limit }"
+        ]
+      ]
+    },
+    {
+      "name": "worker-may-run-forever",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "run"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "            total_if { specs.MayLock line.now this-call.lock_limit }\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "lock-without-level",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "work"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "Mutex::with_level(",
+          "Mutex::new("
         ]
       ]
     },

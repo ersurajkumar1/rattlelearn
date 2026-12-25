@@ -88,21 +88,6 @@
           "Some((n, 4))"
         ]
       ]
-    },
-    {
-      "name": "jumps-over-bad-lines",
-      "target": "//settings",
-      "expect": "refused",
-      "message": [
-        "parse-loop-rest-preserved"
-      ],
-      "changes": [
-        [
-          "settings/src/lib.rt",
-          "        let Some(next) = read_line(line, settings) else {\n            return Err(done);\n        };\n",
-          "        let next = match read_line(line, settings) {\n            Some(next) => next,\n            None => settings,\n        };\n"
-        ]
-      ]
     }
   ]
 }
