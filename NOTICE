@@ -17,5 +17,9 @@ rattle/tests/first_programs/tic_tac_toe) and words (from rattle/tests/first_prog
 rattle/third_party/rust/tests and rattle/third_party/rust/compiler/borrowck/tests, which have their origin in the Rust
 project (Apache License 2.0 or MIT). See Rattle's NOTICE file. The changes to them are ours.
 
+projects/part-2-ownership and projects/part-3-traits include short pieces adapted from Rattle's guide, tests and examples.
+Some pieces of projects/part-2-ownership come from rattle/third_party/rust/compiler/borrowck/tests, which has its origin
+in the Rust project (Apache License 2.0 or MIT). See Rattle's NOTICE file. The changes to them are ours.
+
 projects/part-5-antt, projects/part-6-contracts and projects/part-7-proofs include short pieces adapted from the guides,
 libraries, tests and examples of Rattle and AnTT, both in the same repository. The changes to them are ours.

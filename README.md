@@ -28,10 +28,10 @@ The other folders in `projects/` test lessons and commands:
 
 | Folder | What it tests |
 |---|---|
-| `part-0-first-steps`, `part-1-basics`, `part-4-rust-dialect` | Our own code in these parts: the broken and the fixed version of each common mistake, the answers to the tasks, and the results we predict |
+| `part-0-first-steps`, `part-1-basics`, `part-2-ownership`, `part-3-traits`, `part-4-rust-dialect` | Our own code in these parts: the broken and the fixed version of each common mistake, the answers to the tasks, and the results we predict |
 | `setup-commands`, `antt-tools` | The commands in the setup lessons, run in Rattle's own folder |
 | `part-5-antt`, `part-6-contracts`, `part-7-proofs` | The same for AnTT, contracts and proofs. Part 5 is checked with the `antt` command itself |
-| `repository-code`, `repository-examples`, `repository-proofs` | The code that the lessons quote from Rattle's repository, and planted bugs in it |
+| `repository-code`, `repository-examples`, `repository-proofs`, `repository-types` | The code that the lessons quote from Rattle's repository, and planted bugs in it |
 
 Changes are tried on the branch `try` first.
 

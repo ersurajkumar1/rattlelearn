@@ -1,0 +1,1814 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "each-field-moves-once",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Two { a: Box<u8>, b: Box<u8> }\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn other_field(t: Two) { eat(t.a); eat(t.b); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "whole-after-part",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this value may have been moved"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Two { a: Box<u8>, b: Box<u8> }\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_whole_after_part(t: Two) -> Two { eat(t.a); t }\n"
+        ]
+      ]
+    },
+    {
+      "name": "refilled",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Two { a: Box<u8>, b: Box<u8> }\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn refilled(mut t: Two) -> Two { eat(t.a); t.a = Box::new(1); t }\n"
+        ]
+      ]
+    },
+    {
+      "name": "part-after-whole",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this value may have been moved"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Two { a: Box<u8>, b: Box<u8> }\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_part_after_whole(mut t: Two) { let _u = t; t.a = Box::new(1); }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "part-then-whole",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Two { a: Box<u8>, b: Box<u8> }\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn part_then_whole(mut t: Two) -> Two { t.a = Box::new(1); t }\n"
+        ]
+      ]
+    },
+    {
+      "name": "moved-once",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Two { a: Box<u8>, b: Box<u8> }\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn moved_once(c: bool, b: Box<u8>) { if c { eat(b); } }\n"
+        ]
+      ]
+    },
+    {
+      "name": "string-after-push",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this value may have been moved"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn keep(name: String, list: &mut Vec<String>) -> usize {\n    list.push(name);\n    name.len()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "generic-value-lost",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_linear_lost<T>(_it: T) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "generic-value-let-go",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn let_go<T: Drop>(_it: T) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "let-go-of-a-linear-value",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`Linear` doesn't implement `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn let_go<T: Drop>(_it: T) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn call(it: Linear) {\n    let_go(it)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "swapped-needs-no-bound",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn swapped<T>(a: T, b: T) -> (T, T) {\n    (b, a)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "first-needs-drop",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn first<T>(a: T, _b: T) -> T {\n    a\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "first-with-drop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn first<T: Drop>(a: T, _b: T) -> T {\n    a\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "the-two-derives",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Position {\n    x: f64,\n    y: f64,\n}\n\n#[derive(Clone, Drop)]\nstruct Names {\n    all: Vec<String>,\n}\n\nfn use_them(at: Position, names: Names) -> (Position, Position, Names) {\n    (at, at, names.clone())\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "list-is-not-copy",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "Copy"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Names {\n    all: Vec<String>,\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "pause",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Drop)]\nstruct Pause {\n    is_over: bool,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn wait() {\n    let _pause = Pause { is_over: false };\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "pause-without-the-derive",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Pause {\n    is_over: bool,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn wait() {\n    let _pause = Pause { is_over: false };\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "copy-may-be-let-go",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\n#[total]\npub struct Point {\n    x: u8,\n    y: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn lose(_point: Point) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "dialect-drops-everything",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn lose(_it: Linear) {}\n\nfn lose_any<T>(_it: T) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "drop-over-copy",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "doesn't implement `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Inner<T>(pub T);\n\n#[derive(Drop)]\npub struct Outer<T> {\n    pub inner: Inner<T>,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "inner-with-its-own-drop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Drop)]\npub struct Inner<T>(pub T);\n\n#[derive(Drop)]\npub struct Outer<T> {\n    pub inner: Inner<T>,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "moved-on",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn linear_moved(it: Linear) -> Linear { it }\n"
+        ]
+      ]
+    },
+    {
+      "name": "lost-on-one-path",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_linear_lost_on_one_path(c: bool, it: Linear) -> Option<Linear> { if c { Some(it) } else { None } }\n"
+        ]
+      ]
+    },
+    {
+      "name": "used-on-both-paths",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn used_on_both(c: bool, it: Linear) -> Option<Linear> {\n    if c { Some(it) } else { let Linear(_) = it; None }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "both-values-back",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn both<T>(it: T, other: T) -> (T, T) { (it, other) }\n"
+        ]
+      ]
+    },
+    {
+      "name": "old-value-by-replace",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::mem;\n\nfn both<T>(mut it: T, other: T) -> (T, T) {\n    let old = mem::replace(&mut it, other);\n    (old, it)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "plant",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn plant(seed: Seed) -> u8 {\n    let Seed { weight } = seed;\n    weight\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "plant-reads-the-field",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn plant(seed: Seed) -> u8 {\n    seed.weight\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "item-that-nobody-takes",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Alike(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn loses_an_element(array: [Alike; 2]) -> Alike {\n    let [first, _] = array;\n    first\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "item-taken-apart",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Alike(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn keeps_the_first(array: [Alike; 2]) -> Alike {\n    let [first, Alike(_)] = array;\n    first\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "ignored-field",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn end(s: Seed) {\n    let Seed { weight: _ } = s;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "bare-underscore",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn end(s: Seed) {\n    let _ = s;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "field-read",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn end(s: Seed) {\n    let _w = s.weight;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "seed-with-a-new-field",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "kind"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n    kind: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn plant(seed: Seed) -> u8 {\n    let Seed { weight } = seed;\n    weight\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "end-a-ticket",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn end(ticket: Option<Ticket>) -> u8 {\n    match ticket {\n        Some(Ticket(number)) => number,\n        None => 0,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "unreachable-leaves-the-ticket",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn none_left(it: Option<Ticket>) {\n    match it {\n        None => {}\n        Some(_) => unreachable!(),\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "unreachable-takes-the-ticket",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn none_left(it: Option<Ticket>) {\n    match it {\n        None => {}\n        Some(_rest) => unreachable!(),\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "for-loop-over-linear-items",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "Drop"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn all_of(list: Vec<Ticket>) {\n    for Ticket(_) in list {}\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "while-let-over-linear-items",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn all_of(mut list: Vec<Ticket>) {\n    while let Some(Ticket(_)) = list.pop() {}\n    list.destroy_empty();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "list-that-may-not-be-empty",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "destroy_empty"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn all_of(list: Vec<Ticket>) {\n    list.destroy_empty();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-consuming",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "34\n3 0\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Seed {\n    weight: u8,\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Ticket(u8);\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn digits(tens: u8, ones: u8) -> u8 {\n    tens * 10 + ones\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn weigh(sachet: [Seed; 2]) -> u8 {\n    let [Seed { weight: first }, Seed { weight: second }] = sachet;\n    digits(first, second)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn end(ticket: Option<Ticket>) -> u8 {\n    match ticket {\n        Some(Ticket(number)) => number,\n        None => 0,\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{}\", weigh([Seed { weight: 3 }, Seed { weight: 4 }]));\n    println!(\"{} {}\", end(Some(Ticket(3))), end(None));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "field-out-of-a-type-with-drop",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this type has a written `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Kept(Box<u8>);\nimpl Drop for Kept { fn drop(&mut self); }\nfn bad_unpacked_on_another_path(k: Kept, c: bool) -> Box<u8> { if c { let Kept(b) = k; b } else { k.0 } }\n"
+        ]
+      ]
+    },
+    {
+      "name": "unpacked",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Kept(Box<u8>);\nimpl Drop for Kept { fn drop(&mut self); }\nfn unpacked(k: Kept) -> Box<u8> { let Kept(b) = k; b }\n"
+        ]
+      ]
+    },
+    {
+      "name": "unpacked-with-a-real-body",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this type has a written `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Kept(Box<u8>);\nimpl Drop for Kept { fn drop(&mut self) {} }\nfn unpacked(k: Kept) -> Box<u8> { let Kept(b) = k; b }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "derived-drop-with-a-linear-field",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "doesn't implement `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Drop)]\nstruct Holder {\n    it: Linear,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "written-drop-with-a-linear-field",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "Drop"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Holder {\n    it: Linear,\n}\n\nimpl Drop for Holder {\n    fn drop(&mut self) {}\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "newest-first",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "2 1 end\n1 then 2 status 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Noisy(u8);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn two() {\n    let a = Noisy(1);\n    let b = Noisy(2);\n}\n\nfn replaced() {\n    let mut a = Noisy(1);\n    a = Noisy(2);\n    print!(\"then \");\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    two();\n    println!(\"end\");\n    replaced();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-ways-to-release",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "1 work 1 work \nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Noisy(u8);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn early() {\n    let guard = Noisy(1);\n    drop(guard);\n    print!(\"work \");\n}\n\nfn in_a_block() {\n    {\n        let _guard = Noisy(1);\n    }\n    print!(\"work \");\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    early();\n    in_a_block();\n    println!();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "panic-runs-no-destructor",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Noisy(u8);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let _it = Noisy(1);\n    panic!(\"stop\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "field-taken-from-an-option",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "5\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Kept(Option<Box<u8>>);\n\nimpl Drop for Kept {\n    fn drop(&mut self) {}\n}\n\nfn out(mut k: Kept) -> Option<Box<u8>> {\n    k.0.take()\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{}\", out(Kept(Some(Box::new(5)))).unwrap());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "leak-a-linear-value",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`Linear` doesn't implement `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n\nfn boxed(it: Linear) { let _ = Box::leak(Box::new(it)); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "leak-plain-data",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Drop)]\nstruct Linear(u8);\n\nfn boxed(it: Linear) { let _ = Box::leak(Box::new(it)); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "leak-a-list",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`Linear` doesn't implement `Drop`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn listed(all: Vec<Linear>) { let _ = all.leak(); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "rc-of-a-linear-value",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::rc::Rc;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Linear(u8);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn lose(_it: Rc<Linear>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "rc-of-a-number",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::rc::Rc;\n\nfn lose(_it: Rc<u8>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "cycle-of-rcs-stays",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "2 2\nend\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nuse std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Noisy(u8);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nstruct Team {\n    _name: Noisy,\n    member: RefCell<Option<Rc<Member>>>,\n}\n\nstruct Member {\n    _name: Noisy,\n    team: RefCell<Option<Rc<Team>>>,\n}\n\nfn main() {\n    let team = Rc::new(Team { _name: Noisy(1), member: RefCell::new(None) });\n    let member = Rc::new(Member { _name: Noisy(2), team: RefCell::new(None) });\n    *team.member.borrow_mut() = Some(Rc::clone(&member));\n    *member.team.borrow_mut() = Some(Rc::clone(&team));\n    println!(\"{} {}\", Rc::strong_count(&team), Rc::strong_count(&member));\n    drop(member);\n    drop(team);\n    println!(\"end\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "weak-link-back",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "1 2\n1 2 end\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nuse std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Noisy(u8);\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nstruct Team {\n    _name: Noisy,\n    member: RefCell<Option<Rc<Member>>>,\n}\n\nstruct Member {\n    _name: Noisy,\n    team: RefCell<Option<Weak<Team>>>,\n}\n\nfn main() {\n    let team = Rc::new(Team { _name: Noisy(1), member: RefCell::new(None) });\n    let member = Rc::new(Member { _name: Noisy(2), team: RefCell::new(None) });\n    *team.member.borrow_mut() = Some(Rc::clone(&member));\n    *member.team.borrow_mut() = Some(Rc::downgrade(&team));\n    println!(\"{} {}\", Rc::strong_count(&team), Rc::strong_count(&member));\n    drop(member);\n    drop(team);\n    println!(\"end\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "read-while-lent",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is read while it is mutably borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_field_and_whole(p: &mut Pair) { let a = &mut p.a; let _q = *p; *a = 2; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "field-then-whole",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn field_then_whole(p: &mut Pair) { let a = &mut p.a; *a = 2; let _q = *p; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "swap",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn swap(left: &mut u8, right: &mut u8)\n    ensures first { left.new ≡ right.old }\n    ensures second { right.new ≡ left.old }\n{\n    let kept = *left;\n    *left = *right;\n    *right = kept;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "swap-without-kept",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal returns-clause-second"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn swap(left: &mut u8, right: &mut u8)\n    ensures first { left.new ≡ right.old }\n    ensures second { right.new ≡ left.old }\n{\n    *left = *right;\n    *right = *left;\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "pick-and-through-a-local",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn pick<'a>(is_left: bool, left: &'a mut u8, right: &'a mut u8) -> &'a mut u8\n    ensures { result.old ≡ cond is_left left.old right.old }\n{\n    if is_left { left } else { right }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn through_a_local(start: u8, value: u8) -> u8\n    ensures { result ≡ value }\n{\n    let mut place = start;\n    let reference = &mut place;\n    *reference = value;\n    place\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "fields-and-columns",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn fields_apart(p: &mut Pair) { let a = &mut p.a; p.b = 1; *a = 2; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-elements-borrowed",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is assigned while it is borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_two_elements(s: &mut [u8], i: usize, j: usize) { let a = &mut s[i]; s[j] = 1; *a = 2; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-elements-need-bounds",
+      "target": "//bare",
+      "expect": "refused",
+      "message": [
+        "in_bounds"
+      ],
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn two_elements(s: &mut [u8], i: usize, j: usize) { s[j] = 1; s[i] = 2; }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "two-elements-in-bounds",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn two_elements(s: &mut [u8], i: usize, j: usize)\n    requires { (i < length s.old) × (j < length s.old) }\n{ s[j] = 1; s[i] = 2; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "returned-on-one-path",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn returned_on_one_path(p: &mut Pair, c: bool) -> &mut u8 {\n    let a = &mut p.a;\n    if c { return a; }\n    p.a = 1;\n    &mut p.b\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "returned-on-both",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is assigned while it is borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_returned_on_both(p: &mut Pair, c: bool) -> &mut u8 {\n    let a = &mut p.a;\n    if c { p.a = 1; }\n    a\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "written-first",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn written_first(p: &mut Pair, c: bool) -> &mut u8 {\n    if c { p.a = 1; }\n    &mut p.a\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-phases",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Pair {\n    fn set(&mut self, a: u8) { self.a = a; }\n    fn get(&self) -> u8 { self.a }\n    fn get_ref(&self) -> &u8 { &self.a }\n    fn copy_from(&mut self, a: &u8) { self.a = *a; }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn two_phases(mut p: Pair) { p.set(p.get()); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "argument-still-borrows",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is mutably borrowed while it is already borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Pair {\n    fn set(&mut self, a: u8) { self.a = a; }\n    fn get(&self) -> u8 { self.a }\n    fn get_ref(&self) -> &u8 { &self.a }\n    fn copy_from(&mut self, a: &u8) { self.a = *a; }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn clash(mut p: Pair) { p.copy_from(p.get_ref()); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "stable-rust-refuses-it",
+      "command": "rustc --version; rustc --edition 2024 --crate-type lib --emit metadata -o /tmp/stable-rust-refuses-it.rmeta - 2>&1 <<'END'\n#[derive(Clone, Copy)]\nstruct Pair { a: u8, b: u8 }\n\nfn returned_on_one_path(p: &mut Pair, c: bool) -> &mut u8 {\n    let a = &mut p.a;\n    if c { return a; }\n    p.a = 1;\n    &mut p.b\n}\nEND",
+      "expect": "refused",
+      "message": [
+        "cannot assign to `p.a` because it is borrowed"
+      ],
+      "changes": [],
+      "show": true
+    },
+    {
+      "name": "dangles",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a borrowed value doesn't live long enough"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn read(_: &u8) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_dangles() { let r; { let x = 1; r = &x; } read(r); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "stays",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn read(_: &u8) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn stays() { let x = 1; let r = &x; read(r); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "stored-local",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a borrowed value doesn't live long enough"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_stored_local(out: &mut &u8) { let x = 1; *out = &x; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "stored",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn stored(out: &mut u8) { let x = 1; *out = x; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "longer",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn longer<'a>(first: &'a str, second: &'a str) -> &'a str\n{\n    if first.len() < second.len() { second } else { first }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "longer-without-names",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "lifetime"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn longer(first: &str, second: &str) -> &str\n{\n    if first.len() < second.len() { second } else { first }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "result-borrows-from-self",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Own(u8);\n\nimpl Own {\n    fn mine(&self, _other: &u8) -> &u8 { &self.0 }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "result-of-another-argument",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a lifetime may not live long enough"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Own(u8);\n\nimpl Own {\n    fn yours(&self, other: &u8) -> &u8 { other }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "second-argument-is-free",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn read(_: &u8) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn pick<'y, 'x>(x: &'x u8, _y: &'y u8) -> &'x u8 { x }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn call() { let x = 1; let mut y = 2; let r = pick(&x, &y); y = 3; read(r); read(&y); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "first-argument-is-borrowed",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is assigned while it is borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn read(_: &u8) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn pick<'y, 'x>(x: &'x u8, _y: &'y u8) -> &'x u8 { x }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn call() { let mut x = 1; let y = 2; let r = pick(&x, &y); x = 3; read(r); read(&x); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "bounded",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bounded<'a: 'b, 'b>(x: &'a u8) -> &'b u8 { x }\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub struct Beside<'a, T: 'a> {\n    pub lent: &'a T,\n    pub owned: T,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "unbounded",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a lifetime may not live long enough"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_unbounded<'a, 'b>(x: &'a u8) -> &'b u8 { x }\n"
+        ]
+      ]
+    },
+    {
+      "name": "moved-while-lent",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is moved while it is borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_moved_while_lent(b: Box<u8>) -> u8 { let r = &*b; eat(b); *r }\n"
+        ]
+      ]
+    },
+    {
+      "name": "read-before-the-move",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn eat(_it: Box<u8>) {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn read_before_the_move(b: Box<u8>) -> u8 { let r = *b; eat(b); r }\n"
+        ]
+      ]
+    },
+    {
+      "name": "push-while-first-is-borrowed",
+      "target": "//script",
+      "expect": "refused",
+      "message": [
+        "this is mutably borrowed while it is already borrowed"
+      ],
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut v: Vec<u8> = vec![5, 6];\n    let first = &v[0];\n    v.push(9);\n    println!(\"{first}\");\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "push-after-a-copy",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "5\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut v: Vec<u8> = vec![5, 6];\n    let first = v[0];\n    v.push(9);\n    println!(\"{first}\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "node-with-boxes",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Node<T> {\n    value: T,\n    left: Option<Box<Node<T>>>,\n    right: Option<Box<Node<T>>>,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "node-without-a-box",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "contains itself"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Node<T> {\n    value: T,\n    left: Option<Node<T>>,\n    right: Option<Box<Node<T>>>,\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "index-needs-a-proof",
+      "target": "//bare",
+      "expect": "refused",
+      "message": [
+        "in_bounds"
+      ],
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn at(v: &Vec<u8>, i: usize) -> u8 {\n    v[i]\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "get-needs-no-proof",
+      "target": "//bare",
+      "expect": "proved",
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn at(v: &Vec<u8>, i: usize) -> Option<&u8> {\n    v.get(i)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "impl-for-a-bare-dyn",
+      "target": "//old",
+      "expect": "refused",
+      "message": [
+        "not supported yet: an impl of a trait for a `dyn`"
+      ],
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\ntrait Plant {\n    fn thirst(&self) -> u32;\n}\n\ntrait Watered {\n    fn cups_per_week(&self) -> u32;\n}\n"
+        ],
+        [
+          "old/src/lib.rs",
+          null,
+          "\nimpl Watered for dyn Plant {\n    fn cups_per_week(&self) -> u32 {\n        self.thirst() * 7\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "impl-for-a-reference",
+      "target": "//old",
+      "expect": "proved",
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\ntrait Plant {\n    fn thirst(&self) -> u32;\n}\n\ntrait Watered {\n    fn cups_per_week(&self) -> u32;\n}\n"
+        ],
+        [
+          "old/src/lib.rs",
+          null,
+          "\nimpl Watered for &dyn Plant {\n    fn cups_per_week(&self) -> u32 {\n        self.thirst() * 7\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "slice-as-a-parameter",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nstruct Note(u8);\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn play(notes: [Note]) {}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "three-good-parameters",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nstruct Note(u8);\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn look(notes: &[Note]) {}\n\nfn take(notes: Vec<Note>) {}\n\nfn four(notes: [Note; 4]) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "list-of-a-trait",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn all(shapes: Vec<Shape>) {}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "list-of-a-bare-dyn",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn all(shapes: Vec<dyn Shape>) {}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "boxed-dyn-is-linear",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn lose(_it: Box<dyn Shape>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "boxed-dyn-with-drop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn lose(_it: Box<dyn Shape + Drop>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "sizes",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "16 16 8 1\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {} {} {}\", size_of::<&str>(), size_of::<Box<dyn Shape>>(), size_of::<Box<u64>>(), size_of::<u8>());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "descend-by-a-loop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn descend(depth: u32) -> u8 {\n    let mut result = 0;\n    for _ in 0..depth {\n        result = result / 2;\n    }\n    result\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "descend-a-million",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "0\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn descend(depth: u32) -> u8 {\n    let mut result = 0;\n    for _ in 0..depth {\n        result = result / 2;\n    }\n    result\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", descend(1_000_000));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "long-chain-overflows",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 133\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\npub struct Node {\n    next: Option<Box<Node>>,\n}\n\nfn main() {\n    let mut head = None;\n    for _ in 0..3_000_000 {\n        head = Some(Box::new(Node { next: head }));\n    }\n    drop(head);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "long-chain-with-a-loop",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\npub struct Node {\n    next: Option<Box<Node>>,\n}\n\nimpl Drop for Node {\n    fn drop(&mut self) {\n        let mut next = self.next.take();\n        while let Some(mut node) = next {\n            next = node.next.take();\n        }\n    }\n}\n\nfn main() {\n    let mut head = None;\n    for _ in 0..3_000_000 {\n        head = Some(Box::new(Node { next: head }));\n    }\n    drop(head);\n}\n"
+        ]
+      ]
+    }
+  ]
+}

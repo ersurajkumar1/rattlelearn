@@ -1,0 +1,1527 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "impl-lacks-a-method",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this impl lacks"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n\nstruct Square;\n\nimpl Shape for Square {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "impl-has-the-method",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n\nstruct Square;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Shape for Square {\n    fn area(&self) -> u32 {\n        4\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "wrong-return-type",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "u8"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Circle;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Shape for Circle {\n    fn area(&self) -> u8 {\n        3\n    }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "right-return-type",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Circle;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Shape for Circle {\n    fn area(&self) -> u32 {\n        3\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "method-without-use",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "area"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod shapes {\n    pub trait Shape {\n        fn area(&self) -> u32;\n    }\n\n    pub struct Square;\n\n    impl Shape for Square {\n        fn area(&self) -> u32 {\n            4\n        }\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn four() -> u32 {\n    shapes::Square.area()\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "method-with-use",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod shapes {\n    pub trait Shape {\n        fn area(&self) -> u32;\n    }\n\n    pub struct Square;\n\n    impl Shape for Square {\n        fn area(&self) -> u32 {\n            4\n        }\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse shapes::Shape;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn four() -> u32 {\n    shapes::Square.area()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "score-of-a-card",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub trait Score {\n    ghost value: { Self → ℕ };\n\n    fn score(&self) -> u8\n        ensures { result ≡ value self.now };\n}\n\n#[derive(Clone, Copy)]\nstruct Card {\n    rank: u8,\n}\n\nimpl Score for Card {\n    ghost value = { λ it. it.rank };\n\n    fn score(&self) -> u8 {\n        self.rank\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "score-is-0",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub trait Score {\n    ghost value: { Self → ℕ };\n\n    fn score(&self) -> u8\n        ensures { result ≡ value self.now };\n}\n\n#[derive(Clone, Copy)]\nstruct Card {\n    rank: u8,\n}\n\nimpl Score for Card {\n    ghost value = { λ it. it.rank };\n\n    fn score(&self) -> u8 {\n        0\n    }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "new-default",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn name(&self) -> &str;\n    fn area(&self) -> f64;\n\n    fn is_larger_than(&self, limit: f64) -> bool {\n        self.area() > limit\n    }\n}\n\nstruct Square(f64);\n\nimpl Shape for Square {\n    fn name(&self) -> &str {\n        \"square\"\n    }\n    fn area(&self) -> f64 {\n        self.0 * self.0\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-defaults",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "true false\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\ntrait Shape {\n    fn name(&self) -> &str;\n    fn area(&self) -> f64;\n\n    fn is_larger_than(&self, limit: f64) -> bool {\n        self.area() > limit\n    }\n}\n\nstruct Square(f64);\n\nimpl Shape for Square {\n    fn name(&self) -> &str {\n        \"square\"\n    }\n    fn area(&self) -> f64 {\n        self.0 * self.0\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {}\", Square(3.0).is_larger_than(8.0), Square(3.0).is_larger_than(9.0));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "final-overridden",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "the trait's method is `final`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Square;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn sides(&self) -> u8;\n\n    final fn is_triangle(&self) -> bool {\n        self.sides() == 3\n    }\n}\n\nimpl Shape for Square {\n    fn sides(&self) -> u8 {\n        4\n    }\n\n    fn is_triangle(&self) -> bool {\n        true\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "final-inherited",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Square;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn sides(&self) -> u8;\n\n    final fn is_triangle(&self) -> bool {\n        self.sides() == 3\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Shape for Square {\n    fn sides(&self) -> u8 {\n        4\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "method-that-calls-itself",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this method always calls itself"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Scale {\n    fn stretch(&self) -> f64;\n}\n\nimpl Scale for f64 {\n    fn stretch(&self) -> f64 {\n        f64::stretch(self)\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "lengths-1-and-2",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "(1, 2)\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\ntrait Exact {\n    fn hint(&self) -> usize;\n    fn len(&self) -> usize {\n        self.hint()\n    }\n}\n\nstruct Plain;\nstruct Told;\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl Exact for Plain {\n    fn hint(&self) -> usize {\n        1\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl Exact for Told {\n    fn hint(&self) -> usize {\n        1\n    }\n    fn len(&self) -> usize {\n        2\n    }\n}\n\nfn any_len<T: Exact>(it: &T) -> usize {\n    it.len()\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn both() -> (usize, usize) {\n    (any_len(&Plain), any_len(&Told))\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", both());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "is-less",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn is_less<T: Ord + Copy>(a: T, b: T) -> bool {\n    a < b\n}\n\nfn call() -> bool {\n    is_less(1, 2) && is_less::<u8>(1, 2) && is_less('a', 'b')\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "is-less-without-ord",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn is_less<T: Copy>(a: T, b: T) -> bool {\n    a < b\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "is-less-of-a-string",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "Copy"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn is_less<T: Ord + Copy>(a: T, b: T) -> bool {\n    a < b\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn call(a: String, b: String) -> bool {\n    is_less(a, b)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "misses-the-inner-bound",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "`String` doesn't implement `Copy`"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn first_twice(mut all: impl DoubleEndedIterator<Item: Copy>) {\n    let first = all.next();\n    let _both = (first, first);\n}\n\nfn misses_the_inner_bound() {\n    first_twice(0..1);\n    first_twice(vec![String::new()].into_iter());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "meets-the-inner-bound",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn first_twice(mut all: impl DoubleEndedIterator<Item: Copy>) {\n    let first = all.next();\n    let _both = (first, first);\n}\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn meets_the_inner_bound() {\n    first_twice(0..1);\n    first_twice(vec![1u8].into_iter());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "returned-needs-no-bound",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn same<T>(it: T) -> T {\n    it\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "twice-needs-copy",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this value may have been moved"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn twice<T>(it: T) -> (T, T) {\n    (it, it)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "twice-with-copy-or-clone",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn twice<T: Copy>(it: T) -> (T, T) {\n    (it, it)\n}\n\nfn cloned<T: Clone>(it: T) -> (T, T) {\n    (it.clone(), it)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "larger-with-drop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn larger<T: Ord + Drop>(a: T, b: T) -> T {\n    if a < b { b } else { a }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "larger-without-drop",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn larger<T: Ord>(a: T, b: T) -> T {\n    if a < b { b } else { a }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "bound-in-a-where-clause",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn is_less<T>(a: T, b: T) -> bool\nwhere\n    T: Ord + Copy,\n{\n    a < b\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "type-that-contains-itself",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this type contains itself"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Family {\n    type Member;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Holder<T: Family>(T::Member);\nstruct Grows<T>(Holder<Next<T>>);\nstruct Next<T>(T);\n\nimpl<T> Family for Next<T> {\n    type Member = Grows<Next<T>>;\n}\n\nstruct Start(Grows<u8>);\n\nfn keep(start: Start) -> Start {\n    start\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "type-that-stops",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Family {\n    type Member;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Holder<T: Family>(T::Member);\nstruct Grows<T>(Holder<Next<T>>);\nstruct Next<T>(T);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl<T> Family for Next<T> {\n    type Member = T;\n}\n\nstruct Start(Grows<u8>);\n\nfn keep(start: Start) -> Start {\n    start\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "pass",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn pass<T>(value: T) -> T { value }\n"
+        ]
+      ]
+    },
+    {
+      "name": "type-that-grows-20-times",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "7\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn pass<T>(value: T) -> T { value }\n\nfn grow<T>(value: T, turns: u32) -> u32 {\n    if turns == 0 { 7 } else { grow(Some(value), turns - 1) }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", grow(1u8, 20));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "type-that-grows-300-times",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 133\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn pass<T>(value: T) -> T { value }\n\nfn grow<T>(value: T, turns: u32) -> u32 {\n    if turns == 0 { 7 } else { grow(Some(value), turns - 1) }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", grow(1u8, 300));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "data-that-grows",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "300\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nenum Wrap<T> {\n    Value(T),\n    Wrapped(Box<Wrap<T>>),\n}\n\nfn depth<T>(it: &Wrap<T>) -> u32 {\n    match it {\n        Wrap::Value(_) => 0,\n        Wrap::Wrapped(inner) => 1 + depth(inner),\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut it = Wrap::Value(1u8);\n    for _ in 0..300 {\n        it = Wrap::Wrapped(Box::new(it));\n    }\n    println!(\"{}\", depth(&it));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "default-without-a-variant",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`derive(Default)` on an enum goes with `#[default]` on one unit variant"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy, Default)]\nenum Unmarked {\n    First,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "default-with-a-variant",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy, Default)]\nenum Marked {\n    #[default]\n    First,\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "tag-as-a-key",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::collections::HashMap;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Debug, PartialEq, Eq, Hash, Drop)]\nstruct Tag(String);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn count(tag: Tag, prices: &mut HashMap<Tag, u8>) {\n    prices.insert(tag, 1);\n}\n\nfn text(tag: &Tag) -> String {\n    format!(\"{tag:?}\")\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "tag-without-hash",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "Hash"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::collections::HashMap;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Debug, PartialEq, Eq, Drop)]\nstruct Tag(String);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn count(tag: Tag, prices: &mut HashMap<Tag, u8>) {\n    prices.insert(tag, 1);\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "default-settings",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "Settings { title: \"\", font_size: 0, dark_mode: false, plugins: [] }\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[derive(Debug, Default)]\nstruct Settings {\n    title: String,\n    font_size: u32,\n    dark_mode: bool,\n    plugins: Vec<String>,\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", Settings::default());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "settings-with-14",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "Settings { title: \"\", font_size: 14, dark_mode: false, plugins: [] }\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[derive(Debug)]\nstruct Settings {\n    title: String,\n    font_size: u32,\n    dark_mode: bool,\n    plugins: Vec<String>,\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl Default for Settings {\n    fn default() -> Self {\n        Settings {\n            title: String::new(),\n            font_size: 14,\n            dark_mode: false,\n            plugins: Vec::new(),\n        }\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", Settings::default());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "points-in-order",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "[Point { x: 1, y: 9 }, Point { x: 2, y: 1 }, Point { x: 2, y: 3 }]\nfalse\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]\nstruct Point {\n    x: u8,\n    y: u8,\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[derive(PartialEq, Eq, PartialOrd, Ord)]\nstruct Version {\n    patch: u32,\n    minor: u32,\n    major: u32,\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut all = [Point { x: 2, y: 3 }, Point { x: 1, y: 9 }, Point { x: 2, y: 1 }];\n    all.sort();\n    println!(\"{all:?}\");\n    println!(\"{}\", Version { major: 2, minor: 0, patch: 0 } > Version { major: 1, minor: 0, patch: 5 });\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "eq-with-an-f64",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "Eq"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(PartialEq, Eq)]\nstruct Size(f64);\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "partial-eq-with-an-f64",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(PartialEq, PartialOrd)]\nstruct Size(f64);\n"
+        ]
+      ]
+    },
+    {
+      "name": "ord-alone",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Ord)]\nstruct Rank(u8);\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "copy-alone",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a `Copy` type has to implement `Clone`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Copy)]\nstruct Rank(u8);\n"
+        ]
+      ]
+    },
+    {
+      "name": "debug-type-stays-linear",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Debug, PartialEq)]\nstruct Rank(u8);\n\nfn lose(_it: Rank) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "by-x-down",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Point {\n    pub x: u8,\n    pub y: u8,\n}\n\npub trait Key {\n    ghost key_of: { Self → ℕ };\n\n    fn key(&self) -> u8\n        ensures { result ≡ key_of self.now };\n}\n\nimpl Key for Point {\n    ghost key_of = { λ _. 0 };\n\n    fn key(&self) -> u8 {\n        0\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub impl Key for Point as ByXDown {\n    ghost key_of = { λ it. 255 - it.x };\n\n    fn key(&self) -> u8 {\n        255 - self.x\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "by-x-down-with-the-wrong-key",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Point {\n    pub x: u8,\n    pub y: u8,\n}\n\npub trait Key {\n    ghost key_of: { Self → ℕ };\n\n    fn key(&self) -> u8\n        ensures { result ≡ key_of self.now };\n}\n\nimpl Key for Point {\n    ghost key_of = { λ _. 0 };\n\n    fn key(&self) -> u8 {\n        0\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub impl Key for Point as ByXDown {\n    ghost key_of = { λ it. 255 - it.x };\n\n    fn key(&self) -> u8 {\n        self.x\n    }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "pair-under-the-default",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected `Pair<Point>`, found `Pair<ByX>`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Point {\n    pub x: u8,\n    pub y: u8,\n}\n\npub trait Key {\n    ghost key_of: { Self → ℕ };\n\n    fn key(&self) -> u8\n        ensures { result ≡ key_of self.now };\n}\n\nimpl Key for Point {\n    ghost key_of = { λ _. 0 };\n\n    fn key(&self) -> u8 {\n        0\n    }\n}\n\nmod across {\n    use super::{Key, Point};\n\n    pub impl Key for Point as ByX {\n        ghost key_of = { λ it. it.x };\n\n        fn key(&self) -> u8 {\n            self.x\n        }\n    }\n}\n\n#[derive(Clone, Copy)]\n#[keyed_by(Key)]\npub struct Pair<T: Key> {\n    pub low: T,\n    pub high: T,\n}\n\nimpl<T: Key> Pair<T> {\n    fn new(low: T, high: T) -> Self {\n        Pair { low, high }\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn by_x(point: Point) -> Pair<across::ByX> {\n    Pair::new(point, point)\n}\n\nfn under_the_default(point: Point) {\n    let pair: Pair<Point> = by_x(point);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "pair-under-the-same-order",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Point {\n    pub x: u8,\n    pub y: u8,\n}\n\npub trait Key {\n    ghost key_of: { Self → ℕ };\n\n    fn key(&self) -> u8\n        ensures { result ≡ key_of self.now };\n}\n\nimpl Key for Point {\n    ghost key_of = { λ _. 0 };\n\n    fn key(&self) -> u8 {\n        0\n    }\n}\n\nmod across {\n    use super::{Key, Point};\n\n    pub impl Key for Point as ByX {\n        ghost key_of = { λ it. it.x };\n\n        fn key(&self) -> u8 {\n            self.x\n        }\n    }\n}\n\n#[derive(Clone, Copy)]\n#[keyed_by(Key)]\npub struct Pair<T: Key> {\n    pub low: T,\n    pub high: T,\n}\n\nimpl<T: Key> Pair<T> {\n    fn new(low: T, high: T) -> Self {\n        Pair { low, high }\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn by_x(point: Point) -> Pair<across::ByX> {\n    Pair::new(point, point)\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn under_the_same_order(point: Point) {\n    let pair: Pair<across::ByX> = by_x(point);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "name-as-a-type",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected a type, but this names an impl"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Point {\n    pub x: u8,\n    pub y: u8,\n}\n\npub trait Key {\n    ghost key_of: { Self → ℕ };\n\n    fn key(&self) -> u8\n        ensures { result ≡ key_of self.now };\n}\n\nimpl Key for Point {\n    ghost key_of = { λ _. 0 };\n\n    fn key(&self) -> u8 {\n        0\n    }\n}\n\nmod across {\n    use super::{Key, Point};\n\n    pub impl Key for Point as ByX {\n        ghost key_of = { λ it. it.x };\n\n        fn key(&self) -> u8 {\n            self.x\n        }\n    }\n}\n\n#[derive(Clone, Copy)]\n#[keyed_by(Key)]\npub struct Pair<T: Key> {\n    pub low: T,\n    pub high: T,\n}\n\nimpl<T: Key> Pair<T> {\n    fn new(low: T, high: T) -> Self {\n        Pair { low, high }\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn copied(point: Point) {\n    let copy: across::ByX = point;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "type-in-place-of-the-name",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\npub struct Point {\n    pub x: u8,\n    pub y: u8,\n}\n\npub trait Key {\n    ghost key_of: { Self → ℕ };\n\n    fn key(&self) -> u8\n        ensures { result ≡ key_of self.now };\n}\n\nimpl Key for Point {\n    ghost key_of = { λ _. 0 };\n\n    fn key(&self) -> u8 {\n        0\n    }\n}\n\nmod across {\n    use super::{Key, Point};\n\n    pub impl Key for Point as ByX {\n        ghost key_of = { λ it. it.x };\n\n        fn key(&self) -> u8 {\n            self.x\n        }\n    }\n}\n\n#[derive(Clone, Copy)]\n#[keyed_by(Key)]\npub struct Pair<T: Key> {\n    pub low: T,\n    pub high: T,\n}\n\nimpl<T: Key> Pair<T> {\n    fn new(low: T, high: T) -> Self {\n        Pair { low, high }\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn copied(point: Point) {\n    let copy: Point = point;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "named-clone",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Rank(u8);\n\nimpl Clone for Rank as Other {\n    fn clone(&self) -> Self {\n        Rank(0)\n    }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "laws-not-given",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "impl-Ord-for-Job"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::cmp::Ordering;\n\n#[derive(Clone, Copy)]\nstruct Job {\n    cost: u32,\n    name: u8,\n}\n\nimpl PartialEq for Job {\n    fn eq(&self, other: &Self) -> bool {\n        self.cost == other.cost\n    }\n}\n\nimpl Eq for Job {}\n\nimpl PartialOrd for Job {\n    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {\n        Some(self.cmp(other))\n    }\n}\n\nimpl Ord for Job {\n    fn cmp(&self, other: &Self) -> Ordering {\n        self.cost.cmp(&other.cost)\n    }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "dialect-owes-no-laws",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nuse std::cmp::Ordering;\n\n#[derive(Clone, Copy)]\nstruct Job {\n    cost: u32,\n    name: u8,\n}\n\nimpl PartialEq for Job {\n    fn eq(&self, other: &Self) -> bool {\n        self.cost == other.cost\n    }\n}\n\nimpl Eq for Job {}\n\nimpl PartialOrd for Job {\n    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {\n        Some(self.cmp(other))\n    }\n}\n\nimpl Ord for Job {\n    fn cmp(&self, other: &Self) -> Ordering {\n        self.cost.cmp(&other.cost)\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "most-expensive-first",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "9 3 1\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nuse std::cmp::Ordering;\n\n#[derive(Clone, Copy)]\nstruct Job {\n    cost: u32,\n    name: u8,\n}\n\nimpl PartialEq for Job {\n    fn eq(&self, other: &Self) -> bool {\n        self.cost == other.cost\n    }\n}\n\nimpl Eq for Job {}\n\nimpl PartialOrd for Job {\n    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {\n        Some(self.cmp(other))\n    }\n}\n\nimpl Ord for Job {\n    fn cmp(&self, other: &Self) -> Ordering {\n        other.cost.cmp(&self.cost)\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut all = [Job { cost: 3, name: 0 }, Job { cost: 9, name: 1 }, Job { cost: 1, name: 2 }];\n    all.sort();\n    println!(\"{} {} {}\", all[0].cost, all[1].cost, all[2].cost);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "f64-has-no-ord",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`f64` doesn't implement `Ord`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn first<T: Ord + Copy>(a: T, _b: T) -> T {\n    a\n}\n\nfn call(x: f64) -> f64 {\n    first(x, x)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "impl-trait-inside-another",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`impl Trait` can't go here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Takes<T> {}\n\nfn nested(_: &impl Takes<impl Copy>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "inner-type-named",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Takes<T> {}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn named<T: Copy>(_: &impl Takes<T>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "total-of-one-type",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Score {\n    fn score(&self) -> u8;\n}\n\nimpl Score for u8 {\n    fn score(&self) -> u8 {\n        *self\n    }\n}\n\nimpl Score for bool {\n    fn score(&self) -> u8 {\n        1\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn total<T: Score>(left: &T, right: &T) -> u8 {\n    left.score().wrapping_add(right.score())\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn call() -> u8 {\n    total(&1u8, &2u8)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "total-of-two-types",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Score {\n    fn score(&self) -> u8;\n}\n\nimpl Score for u8 {\n    fn score(&self) -> u8 {\n        *self\n    }\n}\n\nimpl Score for bool {\n    fn score(&self) -> u8 {\n        1\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn total<T: Score>(left: &T, right: &T) -> u8 {\n    left.score().wrapping_add(right.score())\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn call() -> u8 {\n    total(&1u8, &true)\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "two-impls-two-types",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Score {\n    fn score(&self) -> u8;\n}\n\nimpl Score for u8 {\n    fn score(&self) -> u8 {\n        *self\n    }\n}\n\nimpl Score for bool {\n    fn score(&self) -> u8 {\n        1\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn total(left: &impl Score, right: &impl Score) -> u8 {\n    left.score().wrapping_add(right.score())\n}\n\nfn call() -> u8 {\n    total(&1u8, &true)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-types-in-one-result",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Score {\n    fn score(&self) -> u8;\n}\n\nimpl Score for u8 {\n    fn score(&self) -> u8 {\n        *self\n    }\n}\n\nimpl Score for bool {\n    fn score(&self) -> u8 {\n        1\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn any(first: bool) -> impl Score + Drop {\n    if first { 1u8 } else { true }\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "hidden-result-is-linear",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Score {\n    fn score(&self) -> u8;\n}\n\nimpl Score for u8 {\n    fn score(&self) -> u8 {\n        *self\n    }\n}\n\nimpl Score for bool {\n    fn score(&self) -> u8 {\n        1\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn hidden() -> impl Score {\n    1u8\n}\n\nfn lose() {\n    let _it = hidden();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "hidden-result-with-drop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Score {\n    fn score(&self) -> u8;\n}\n\nimpl Score for u8 {\n    fn score(&self) -> u8 {\n        *self\n    }\n}\n\nimpl Score for bool {\n    fn score(&self) -> u8 {\n        1\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn hidden() -> impl Score + Drop {\n    1u8\n}\n\nfn lose() {\n    let _it = hidden();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "still-captured",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is assigned while it is borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_still_captured(mut x: u8) { let mut add = || x = 1; x = 2; add(); }\n"
+        ]
+      ]
+    },
+    {
+      "name": "finished-first",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn finished_first(mut x: u8) { let mut add = || x = 1; add(); x = 2; }\n"
+        ]
+      ]
+    },
+    {
+      "name": "add-wrapping",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn add_wrapping(n: u8) -> impl Fn(u8) -> u8 {\n    move |x| x.wrapping_add(n)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "twice",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn twice(step: u8) -> u8\n    requires { step < 100 }\n    ensures { result ≡ step + step }\n{\n    let mut total = 0u8;\n    let mut add = || total += step;\n    add();\n    add();\n    total\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "twice-without-the-requires",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn twice(step: u8) -> u8\n    ensures { result ≡ step + step }\n{\n    let mut total = 0u8;\n    let mut add = || total += step;\n    add();\n    add();\n    total\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "add-wrapping-without-move",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn add_wrapping(n: u8) -> impl Fn(u8) -> u8 {\n    |x| x.wrapping_add(n)\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "answers-closures",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "14\n9 4\n1 2\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn twice(step: u8) -> u8 {\n    let mut total = 0u8;\n    let mut add = || total += step;\n    add();\n    add();\n    total\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn add_wrapping(n: u8) -> impl Fn(u8) -> u8 {\n    move |x| x.wrapping_add(n)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn counter() -> impl FnMut() -> u8 {\n    let mut count = 0u8;\n    move || {\n        count = count.wrapping_add(1);\n        count\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{}\", twice(7));\n    println!(\"{} {}\", add_wrapping(4)(5), add_wrapping(250)(10));\n    let mut next = counter();\n    println!(\"{} {}\", next(), next());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "unconditional",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn once<F: Fn(u8) -> u8 + Drop + Unconditional>(action: F) -> u8 {\n    action(10)\n}\n\nfn call() -> u8 {\n    once(|number| number / 2 + 1)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "not-unconditional",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn once<F: Fn(u8) -> u8 + Drop + Unconditional>(action: F) -> u8 {\n    action(10)\n}\n\nfn call() -> u8 {\n    once(|number| number + 1)\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "iterates-twice",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this value may have been moved"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn iterates_twice() {\n    let range = 0..3u8;\n    for _ in range {}\n    for _ in range {}\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "iterates-over-two-ranges",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn iterates_over_two_ranges() {\n    for _ in 0..3u8 {}\n    for _ in 0..3u8 {}\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-iterators",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "[2, 3, 5]\n[6, 3, 10, 5, 16, 8, 4, 2, 1] 9\n[2, 2, 3]\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn primes_up_to(limit: usize, is_prime: &[bool]) -> Vec<usize> {\n    let mut primes = Vec::new();\n    for n in 2..=limit {\n        if is_prime[n] {\n            primes.push(n);\n        }\n    }\n    primes\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Collatz {\n    current: Option<u64>,\n}\n\nimpl Iterator for Collatz {\n    type Item = u64;\n\n    fn next(&mut self) -> Option<Self::Item> {\n        let n = self.current?;\n        self.current = match n {\n            1 => None,\n            n if n % 2 == 0 => Some(n / 2),\n            n => Some(3 * n + 1),\n        };\n        Some(n)\n    }\n}\n\nfn collatz(start: u64) -> impl Iterator<Item = u64> {\n    Collatz { current: Some(start) }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Factors {\n    remaining: u64,\n    divisor: u64,\n}\n\nimpl Iterator for Factors {\n    type Item = u64;\n\n    fn next(&mut self) -> Option<Self::Item> {\n        while self.remaining > 1 {\n            if self.remaining % self.divisor == 0 {\n                self.remaining /= self.divisor;\n                return Some(self.divisor);\n            }\n            self.divisor += 1;\n        }\n        None\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", primes_up_to(5, &[false, false, true, true, false, true]));\n    println!(\"{:?} {}\", collatz(6).collect::<Vec<_>>(), collatz(6).count());\n    println!(\"{:?}\", Factors { remaining: 12, divisor: 2 }.collect::<Vec<_>>());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "map-alone-does-nothing",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "end\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let numbers = [1, 2, 3];\n    numbers.iter().map(|n| println!(\"{n}\"));\n    println!(\"end\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "borrowed-list-stays",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "6 6\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let list = vec![1, 2, 3];\n    let (mut a, mut b) = (0, 0);\n    for x in &list { a += x; }\n    for x in &list { b += x; }\n    println!(\"{a} {b}\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "forget-a-boxed-dyn",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub trait Show {\n    fn show(&self) -> bool;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn forget(shown: Box<dyn Show>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "forget-with-drop",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub trait Show {\n    fn show(&self) -> bool;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn forget(shown: Box<dyn Show + Drop>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "forget-with-a-supertrait",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub trait Show: Drop {\n    fn show(&self) -> bool;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn forget(shown: Box<dyn Show>) {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "call-through-a-shared-dyn",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this needs an impl of `core::ops::FnMut`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_calls_through_shared(f: &dyn FnMut(u8)) { f(1) }\n"
+        ]
+      ]
+    },
+    {
+      "name": "call-through-a-unique-dyn",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn calls_through_unique(f: &mut dyn FnMut(u8)) { f(1) }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "print-all",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\ntrait Shape {\n    fn area(&self) -> u32;\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn print_all<S: Shape>(shapes: &[S]) {\n    for shape in shapes {\n        let _area = shape.area();\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "draw-returns-0",
+      "target": "//program",
+      "expect": "output",
+      "run": "bazel-bin/program/program; echo \"status $?\"",
+      "stdout": "status 5\n",
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\npub trait Named: Drop {\n    fn name(&self) -> &u8;\n}\n\npub trait Shape: Named {\n    fn scale(&mut self, by: u8);\n\n    fn area(&self) -> u8 {\n        1\n    }\n}\n\n#[derive(Drop)]\npub struct Dot(u8);\n\nimpl Named for Dot {\n    fn name(&self) -> &u8 {\n        &self.0\n    }\n}\n\nimpl Shape for Dot {\n    fn scale(&mut self, by: u8) {\n        self.0 ^= by;\n    }\n}\n\n#[derive(Drop)]\npub struct Canvas {\n    top: Option<Box<dyn Shape>>,\n}\n\nimpl Canvas {\n    pub fn add<S: Shape + 'static>(&mut self, shape: S) {\n        self.put(Box::new(shape));\n    }\n\n    pub fn put(&mut self, mut shape: Box<dyn Shape>) {\n        shape.scale(2);\n        self.top = Some(shape);\n    }\n}\n\npub fn measure(shape: &dyn Shape) -> u8 {\n    shape.area() ^ *shape.name()\n}\n\npub fn grow(shape: &mut dyn Shape) {\n    while shape.area() < *shape.name() {\n        shape.scale(2);\n    }\n}\n\npub fn draw() -> u8 {\n    let mut canvas = Canvas { top: None };\n    canvas.add(Dot(3));\n    match &canvas.top {\n        Some(shape) => measure(&**shape),\n        None => measure(&Dot(0)),\n    }\n}\n"
+        ],
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() -> u8 {\n    draw() ^ 5\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "grow-a-dot",
+      "target": "//program",
+      "expect": "output",
+      "run": "bazel-bin/program/program; echo \"status $?\"",
+      "stdout": "status 1\n",
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\npub trait Named: Drop {\n    fn name(&self) -> &u8;\n}\n\npub trait Shape: Named {\n    fn scale(&mut self, by: u8);\n\n    fn area(&self) -> u8 {\n        1\n    }\n}\n\n#[derive(Drop)]\npub struct Dot(u8);\n\nimpl Named for Dot {\n    fn name(&self) -> &u8 {\n        &self.0\n    }\n}\n\nimpl Shape for Dot {\n    fn scale(&mut self, by: u8) {\n        self.0 ^= by;\n    }\n}\n\n#[derive(Drop)]\npub struct Canvas {\n    top: Option<Box<dyn Shape>>,\n}\n\nimpl Canvas {\n    pub fn add<S: Shape + 'static>(&mut self, shape: S) {\n        self.put(Box::new(shape));\n    }\n\n    pub fn put(&mut self, mut shape: Box<dyn Shape>) {\n        shape.scale(2);\n        self.top = Some(shape);\n    }\n}\n\npub fn measure(shape: &dyn Shape) -> u8 {\n    shape.area() ^ *shape.name()\n}\n\npub fn grow(shape: &mut dyn Shape) {\n    while shape.area() < *shape.name() {\n        shape.scale(2);\n    }\n}\n\npub fn draw() -> u8 {\n    let mut canvas = Canvas { top: None };\n    canvas.add(Dot(3));\n    match &canvas.top {\n        Some(shape) => measure(&**shape),\n        None => measure(&Dot(0)),\n    }\n}\n"
+        ],
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() -> u8 {\n    let mut dot = Dot(3);\n    grow(&mut dot);\n    *dot.name()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "count-above-by-a-loop",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n    ensures { result ≡ specs.above limit readings.now }\n{\n    let mut count = 0;\n    for &x in readings {\n        if x > limit {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub above : ℕ → List ℕ → ℕ\nabove _ [] = 0\nabove limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_above-given\nfrom Rattle.own.specs use above\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌\n\nabbrev pub count_above {𝓁} : count_above-given {𝓁, _}\ncount_above = record {\n  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "count-above-by-a-chain",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n    ensures { result ≡ specs.above limit readings.now }\n{\n    readings.iter().filter(|x| **x > limit).count()\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub above : ℕ → List ℕ → ℕ\nabove _ [] = 0\nabove limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    }
+  ]
+}

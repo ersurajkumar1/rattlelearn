@@ -1,0 +1,355 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "proof-examples",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/borrows //compiler/proving/proof-terms/tests/examples/bounds/inheriting //compiler/proving/proof-terms/tests/examples/bounds/provided //compiler/proving/proof-terms/tests/examples/closures //compiler/proving/proof-terms/tests/examples/closures/inferred //compiler/proving/proof-terms/tests/examples/derived //compiler/proving/proof-terms/tests/examples/dyns //compiler/proving/proof-terms/tests/examples/places //compiler/proving/proof-terms/tests/examples/resources/destructors",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "programs",
+      "in_rattle": true,
+      "command": "bazel test --test_output=errors //tests/first_programs/bank:all //tests/first_programs/meter_ring_buffer:all //tests/first_programs/prime_explorer:all //tests/first_programs/search_tree:all //tests/first_programs/sequences:all //tests/first_programs/settings_parser:all //tests/first_programs/shapes:all //tests/dialect/boxes:all //tests/dialect/moves:all //tests/language/derives/both_orders:all //tests/language/named_impls:all //tests/language/nested_linear:all //tests/language/patterns/linear_elements:all //tests/language/patterns/linear_fields:all //tests/programs/impl_trait/game:all //tests/programs/impl_trait/plumber:all //tests/programs/linear:all //tests/programs/linear/emptied:all //tests/programs/orders/app:all //tests/programs/orders/errors:all $(bazel query 'filter(\"/(table_drops|boxed_slices)\", tests(//tests/library/collections:all + //tests/library/pointers:all))' 2>/dev/null) 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "stack-tests",
+      "in_rattle": true,
+      "command": "bazel test --test_output=errors $(bazel query 'filter(\":(in_main_overflows|in_main_finishes|small_thread)\", tests(//tests/config:all))' 2>/dev/null) 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "owner-and-owed",
+      "in_rattle": true,
+      "target": "//tests/programs/owner/pointer //tests/prover/owed",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "reset-disarmed",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/resources/destructors",
+      "expect": "refused",
+      "message": [
+        "after_reset"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/resources/destructors/src/lib.rt",
+          "Reset { is_armed: true, target: &mut count }",
+          "Reset { is_armed: false, target: &mut count }"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "reset-to-1",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/resources/destructors",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/resources/destructors/src/lib.rt",
+          "        *self.target = 0;",
+          "        *self.target = 1;"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "told-says-3",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/bounds/inheriting",
+      "expect": "refused",
+      "message": [
+        "Told"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/bounds/inheriting/src/lib.rt",
+          "    fn len(&self) -> usize {\n        2\n",
+          "    fn len(&self) -> usize {\n        3\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "set-any-writes-0",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/dyns",
+      "expect": "refused",
+      "message": [
+        "set_any"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/dyns/src/lib.rt",
+          "    cell.set(to)\n",
+          "    cell.set(0)\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "double-is-triple",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/closures/inferred",
+      "expect": "refused",
+      "message": [
+        "by_a_weaker_trait"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/closures/inferred/src/lib.rt",
+          "|number: u8| number * 2",
+          "|number: u8| number * 3"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "card-scores-0",
+      "in_rattle": true,
+      "target": "//tests/programs/impl_trait/cards",
+      "expect": "refused",
+      "message": [
+        "Card"
+      ],
+      "changes": [
+        [
+          "tests/programs/impl_trait/cards/src/lib.rt",
+          "        self.rank\n",
+          "        0\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "worth-without-a-promise-builds",
+      "in_rattle": true,
+      "command": "bazel build //tests/programs/impl_trait/cards 2>&1",
+      "expect": "proved",
+      "changes": [
+        [
+          "tests/programs/impl_trait/cards/src/lib.rt",
+          "    ensures { result-Score.value result ≡ rank }\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "game-needs-the-promise",
+      "in_rattle": true,
+      "target": "//tests/programs/impl_trait/game",
+      "expect": "refused",
+      "message": [
+        "overflow"
+      ],
+      "changes": [
+        [
+          "tests/programs/impl_trait/cards/src/lib.rt",
+          "    ensures { result-Score.value result ≡ rank }\n",
+          ""
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "two-different-scores",
+      "in_rattle": true,
+      "command": "bazel build //tests/programs/impl_trait/game 2>&1",
+      "expect": "proved",
+      "changes": [
+        [
+          "tests/programs/impl_trait/game/src/main.rt",
+          "&worth(255)",
+          "&(5u64, 9u8)"
+        ]
+      ]
+    },
+    {
+      "name": "by-x-gives-y",
+      "in_rattle": true,
+      "target": "//tests/programs/orders/across",
+      "expect": "refused",
+      "message": [
+        "ByX"
+      ],
+      "changes": [
+        [
+          "tests/programs/orders/across/src/lib.rt",
+          "        self.x\n",
+          "        self.y\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "sum-is-not-18",
+      "in_rattle": true,
+      "target": "//tests/programs/orders/app",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "tests/programs/orders/app/src/main.rt",
+          "ensures { result ≡ 19 }",
+          "ensures { result ≡ 18 }"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "order-turned-only-in-the-code",
+      "in_rattle": true,
+      "target": "//tests/prover/owed",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/prover/owed/src/main.rt",
+          "self.cost.cmp(&other.cost)",
+          "other.cost.cmp(&self.cost)"
+        ]
+      ],
+      "message": [
+        "cmp"
+      ],
+      "show": true
+    },
+    {
+      "name": "order-turned-without-its-laws",
+      "in_rattle": true,
+      "target": "//tests/prover/owed",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/prover/owed/src/main.rt",
+          "self.cost.cmp(&other.cost)",
+          "other.cost.cmp(&self.cost)"
+        ],
+        [
+          "tests/prover/owed/specs/Impls.antt",
+          "impl-Ord-for-Job-cmp x y = cmp.nat_cmp x.cost y.cost",
+          "impl-Ord-for-Job-cmp x y = cmp.nat_cmp y.cost x.cost"
+        ]
+      ],
+      "message": [
+        "proofs/Impls.antt"
+      ],
+      "show": true
+    },
+    {
+      "name": "one-side-compared",
+      "in_rattle": true,
+      "target": "//tests/prover/owed",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/prover/owed/specs/Impls.antt",
+          "impl-Ord-for-Job-cmp x y = cmp.nat_cmp x.cost y.cost",
+          "impl-Ord-for-Job-cmp x y = cmp.nat_cmp x.cost x.cost"
+        ]
+      ],
+      "message": [
+        "cmp"
+      ],
+      "show": true
+    },
+    {
+      "name": "law-left-out",
+      "in_rattle": true,
+      "target": "//tests/prover/owed",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/prover/owed/proofs/Impls.antt",
+          "pub impl-Ord-for-Job-matches_eq :\n    (x y : Job) → impl-PartialEq-for-Job-eq x y ≡ cmp.is_eq (impl-Ord-for-Job-cmp x y)\nimpl-Ord-for-Job-matches_eq _ _ = refl\n",
+          ""
+        ]
+      ],
+      "message": [
+        "impl-Ord-for-Job-matches_eq"
+      ],
+      "show": true
+    },
+    {
+      "name": "eq-compares-names",
+      "in_rattle": true,
+      "target": "//tests/prover/owed",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/prover/owed/src/main.rt",
+          "self.cost.eq(&other.cost)",
+          "self.name.eq(&other.name)"
+        ],
+        [
+          "tests/prover/owed/specs/Impls.antt",
+          "cmp.is_eq (impl-Ord-for-Job-cmp x y)",
+          "cmp.is_eq (cmp.nat_cmp x.name y.name)"
+        ]
+      ],
+      "message": [
+        "proofs/Impls.antt"
+      ],
+      "show": true
+    },
+    {
+      "name": "order-turned-with-its-laws",
+      "in_rattle": true,
+      "target": "//tests/prover/owed",
+      "expect": "proved",
+      "changes": [
+        [
+          "tests/prover/owed/src/main.rt",
+          "self.cost.cmp(&other.cost)",
+          "other.cost.cmp(&self.cost)"
+        ],
+        [
+          "tests/prover/owed/specs/Impls.antt",
+          "impl-Ord-for-Job-cmp x y = cmp.nat_cmp x.cost y.cost",
+          "impl-Ord-for-Job-cmp x y = cmp.nat_cmp y.cost x.cost"
+        ],
+        [
+          "tests/prover/owed/proofs/Impls.antt",
+          "from std.Path use refl, ◌≡◌",
+          "from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌"
+        ],
+        [
+          "tests/prover/owed/proofs/Impls.antt",
+          "  antisymm = λ x y. laws.nat_total.antisymm x.cost y.cost;\n  trans = λ x y z. laws.nat_total.trans x.cost y.cost z.cost;\n  congr = λ x y z. laws.nat_total.congr x.cost y.cost z.cost;\n",
+          "  antisymm = λ x y. laws.nat_total.antisymm y.cost x.cost;\n  trans = λ x y z p q. laws.nat_total.trans z.cost y.cost x.cost q p;\n  congr = λ x y z p.\n    laws.nat_total.antisymm z.cost x.cost\n    ∙ ap cmp.reversed (sym (laws.nat_total.congr y.cost x.cost z.cost p))\n    ∙ sym (laws.nat_total.antisymm z.cost y.cost);\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "sorted-tree-is-a-chain",
+      "in_rattle": true,
+      "command": "bazel run //tests/first_programs/search_tree 2>/dev/null | grep -o \"(height 10000)\"",
+      "expect": "output",
+      "changes": [
+        [
+          "tests/first_programs/search_tree/src/main.rt",
+          "[41, 17, 68, 5, 23, 17, 90, 54, 29]",
+          "1..=10_000"
+        ],
+        [
+          "tests/first_programs/search_tree/src/main.rt",
+          "assert_eq!(numbers.len, 8)",
+          "assert_eq!(numbers.len, 10_000)"
+        ]
+      ],
+      "stdout": "(height 10000)\n"
+    }
+  ]
+}
