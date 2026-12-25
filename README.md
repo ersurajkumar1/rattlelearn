@@ -3,8 +3,8 @@
 Test cases for the code in the lessons on [RattleLearn](https://rattlelearn.com), a free tutorial for the
 [Rattle](https://github.com/anthropics/rattle) programming language. Each case is built with a real Rattle compiler.
 
-**Status: in progress.** Tested so far: the setup commands, Part 1 (language basics), Part 4 (the Rust dialect), most of Part 0, and the
-five projects of the course. The other lessons come next.
+**Status: in progress.** Tested so far: the setup commands, most of Part 0, Part 1 (language basics), Part 4 (the Rust dialect),
+Part 5 (AnTT), Part 6 (contracts), Part 7 (proofs), and the five projects of the course. The other lessons come next.
 
 RattleLearn is an independent community project. It isn't affiliated with or endorsed by Anthropic.
 
