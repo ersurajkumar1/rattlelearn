@@ -109,12 +109,90 @@
       "target": "//workers",
       "expect": "refused",
       "message": [
-        "run"
+        "run-closure-1",
+        "work-ends"
       ],
       "changes": [
         [
           "workers/src/lib.rt",
           "            total_if { specs.MayLock line.now this-call.lock_limit }\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "lock-held-while-joining",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "run"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "    let (first, second) =",
+          "    let guard = line.lock();\n    let (first, second) ="
+        ]
+      ]
+    },
+    {
+      "name": "locks-twice",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "next_ticket"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "    let ticket = guard.take();\n",
+          "    let ticket = guard.take();\n    let mut again = line.lock();\n    again.unlock();\n"
+        ]
+      ]
+    },
+    {
+      "name": "prints-with-the-lock",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "next_ticket"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "fn next_ticket(",
+          "#[unconfined]\nfn next_ticket("
+        ],
+        [
+          "workers/src/lib.rt",
+          "    let ticket = guard.take();\n",
+          "    let ticket = guard.take();\n    println!(\"taken\");\n"
+        ]
+      ]
+    },
+    {
+      "name": "endless-loop-with-the-lock",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "next_ticket"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "    let ticket = guard.take();\n",
+          "    let ticket = guard.take();\n    while ticket.is_some() {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "forgets-to-unlock",
+      "target": "//workers",
+      "expect": "proved",
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "    guard.unlock();\n",
           ""
         ]
       ]

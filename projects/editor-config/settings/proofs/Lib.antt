@@ -71,6 +71,8 @@ read_line-returns known after =
       (rw no_size at known.value_of-size.ensures.value)
       (rw no_width at known.value_of-width.ensures.value)
 
+from Prim.Native.Nat use ◌+◌
+
 pub parse-loop-rest-init {𝓁} : needs.parse-loop-rest-init-goal {𝓁}
 parse-loop-rest-init known = (omega, nothing_read)
 
