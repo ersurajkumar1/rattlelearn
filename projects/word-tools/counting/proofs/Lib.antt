@@ -9,7 +9,7 @@ from std.List use List, [], ◌++◌, ◌∷◌
 from std.Path use refl, ◌≡◌
 
 pub lines-append : (first second : List ℕ) → lines (first ++ second) ≡ lines first + lines second
-lines-append [] _ = refl
+lines-append [] _ = omega
 lines-append (byte ∷ rest) second = grind (lines-append rest second)
 
 two_letters : lines [ 97, 10, 98 ] ≡ 1

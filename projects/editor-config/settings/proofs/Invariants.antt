@@ -11,5 +11,5 @@ parse = record {
   loop-rest = λ now.
       (now.done + length now.rest.now ≤ length now.text.now)
       × Past now.text.now now.done now.rest.now now.settings;
-  loop-rest-measure = λ now. length now.rest;
+  loop-rest-measure = λ now. length now.rest.now;
 }

@@ -2,6 +2,7 @@ use std::sync::{Leveled, Mutex};
 use std::thread;
 
 /// Hands out the numbers from 0 up to `count`, without `count` itself.
+#[derive(Drop)]
 struct Tickets {
     next: usize,
     count: usize,

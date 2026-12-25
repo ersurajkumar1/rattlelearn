@@ -2,7 +2,7 @@ name: Build the projects
 
 on:
   push:
-    branches: [main]
+    branches: [main, try]
     paths: [projects/**, projects.py, .github/workflows/projects.yml]
   workflow_dispatch:
 

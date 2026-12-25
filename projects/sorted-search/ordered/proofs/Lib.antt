@@ -8,6 +8,7 @@ use Rattle.ordered.crate.needs as needs
 from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, swap_permutes
 from Rattle.ordered.crate.proofs.Order use moved_down, settled
 from native.List use lengths
+from std.Logic use inl, inr
 use std.List.Perm
 
 pub search-loop-low-init {𝓁} : needs.search-loop-low-init-goal {𝓁}
@@ -37,7 +38,7 @@ insert-loop-place-init known =
 pub insert-loop-place-preserved {𝓁} : needs.insert-loop-place-preserved-goal {𝓁}
 insert-loop-place-preserved known =
     let it = known.loop-place in
-    let before = known.before.result in
+    let before = known.before-2.result in
     let (x, y, at_x, at_y, is) = known.swap.ensures.value in
     (grind lengths,
       rw is (moved_down it.items known.args.last before it.place x y omega omega at_x at_y grind

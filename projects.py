@@ -45,7 +45,7 @@ def annotate(kind: str, title: str, text: str) -> None:
 
 
 def clean(log: str) -> str:
-    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --verbose)")
+    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --|ERROR: |Target |FAILED: |found \d|Starting|Extracting|\d{4}/|\s+currently)")
     log = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", log)
     return "\n".join(line for line in log.splitlines() if not noise.match(line))
 
@@ -55,7 +55,7 @@ def run(name: str, only: list[str]) -> list[str]:
     spec = json.loads((folder / "checks.json").read_text())
     paths = [p for p in folder.rglob("*") if p.suffix in {".rt", ".antt"} and "bazel-" not in str(p)]
     files = {str(p.relative_to(folder)): p.read_text() for p in paths}
-    failed, summary = [], []
+    failed, summary, seen = [], [], []
     for check in [c for c in spec["checks"] if not only or c["name"] in only]:
         start = time.monotonic()
         try:
@@ -79,10 +79,12 @@ def run(name: str, only: list[str]) -> list[str]:
             print(f"::group::{name}/{check['name']}: log\n{log}\n::endgroup::", flush=True)
         if wrong:
             failed.append(f"{name}/{check['name']}")
-            annotate("error", f"{name}/{check['name']}", f"{wrong}\n{log}")
+            if log not in seen:
+                annotate("error", f"{name}/{check['name']}", f"{wrong}\n{log}")
+            seen.append(log)
         elif check["expect"] == "refused":
-            goals = sorted(set(re.findall(r"^.*\bgoal\b.*$", log, re.M)))
-            summary.append("       " + " | ".join(goals)[:260])
+            reasons = re.findall(r"^error: .*$|^    goal [^,\n]+", log, re.M)
+            summary.append("     " + " | ".join(reason.strip()[:110] for reason in dict.fromkeys(reasons)))
     annotate("notice", name, "\n".join(summary))
     return failed
 
