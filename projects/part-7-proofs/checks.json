@@ -1,0 +1,2432 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "one-returns-2",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "`one` has goals"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    2\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "one",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-returns",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal returns-then-a-eq0, line 1",
+        "goal returns, line 2"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn f(a: u8) -> u8 ensures { a < result } { if a == 0 { return 1; }\n  a + 1\n}\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "two-returns-with-tactic",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "overflow_add-result"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn f(a: u8) -> u8 ensures { a < result } { if a == 0 { return 1; }\n  a + 1\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "add-has-two-goals",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal overflow_add-result",
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "add",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "add-by-omega",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use add-overflow_add-result-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub add-overflow_add-result {𝓁} : add-overflow_add-result-goal {𝓁}\nadd-overflow_add-result known = omega\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-is-not-more",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn half(a: u8) -> u8\n    ensures { a < result }\n{\n    a / 2\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "record-in-place-of-the-fact",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "record {value : Path"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n\npub fn same() -> u8\n    ensures { result ≡ 1 }\n{\n    one()\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use same-returns-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub same-returns {𝓁} : same-returns-goal {𝓁}\nsame-returns known = known.one.ensures\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "the-fact-itself",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n\npub fn same() -> u8\n    ensures { result ≡ 1 }\n{\n    one()\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use same-returns-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub same-returns {𝓁} : same-returns-goal {𝓁}\nsame-returns known = known.one.ensures.value\n"
+        ]
+      ]
+    },
+    {
+      "name": "answer-with-a-gap",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "middle-in_bounds-items"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn middle(items: &[u8]) -> u8\n    requires { 0 < length items.now }\n{\n    items[items.len() / 2]\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use middle-in_bounds-items-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub middle-in_bounds-items {𝓁} : middle-in_bounds-items-goal {𝓁}\nmiddle-in_bounds-items known = ?\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "middle",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn middle(items: &[u8]) -> u8\n    requires { 0 < length items.now }\n{\n    items[items.len() / 2]\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "record-with-a-missing-field",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "overflow_add-result"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use add-needs\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub add {𝓁} : add-needs {𝓁}\nadd = record { returns = λ known. grind_qf }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "record-with-both-fields",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use add-needs\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub add {𝓁} : add-needs {𝓁}\nadd = record { overflow_add-result = λ known. omega; returns = λ known. grind_qf }\n"
+        ]
+      ]
+    },
+    {
+      "name": "lemma-with-a-function-name",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "total"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn total(n: u8) -> u8\n    ensures { result ≡ n }\n{\n    n\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use List, refl, ℕ, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub total : (xs : List ℕ) → xs ≡ xs\ntotal _ = refl\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "lemma-with-its-own-name",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn total(n: u8) -> u8\n    ensures { result ≡ n }\n{\n    n\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use List, refl, ℕ, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub total-lemma : (xs : List ℕ) → xs ≡ xs\ntotal-lemma _ = refl\n"
+        ]
+      ]
+    },
+    {
+      "name": "dev-passes",
+      "command": "bazel run --override_module=rattle=\"$RATTLE_WORKSPACE\" //own:own.dev 2>&1",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn next(count: u8) -> u8\n    requires { count < 9 }\n{\n    count + 1\n}\n\nfn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "dev-only-next",
+      "command": "bazel run --override_module=rattle=\"$RATTLE_WORKSPACE\" //own:own.dev -- --only next 2>&1",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn next(count: u8) -> u8\n    requires { count < 9 }\n{\n    count + 1\n}\n\nfn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "in-steps",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn in_steps(limit: u8) -> u8\n    ensures { result ≡ limit }\n{\n    let mut count = 0;\n    'steps: loop {\n        if count == limit {\n            break 'steps;\n        }\n        count += 1;\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use in_steps-given\nfrom RattleGenerated.Prelude use ◌≤◌\n\nabbrev pub in_steps {𝓁} : in_steps-given {𝓁, _}\nin_steps = record { steps = λ now. now.count ≤ now.args.limit }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "in-steps-with-no-invariant",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal overflow_add-count"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn in_steps(limit: u8) -> u8\n    ensures { result ≡ limit }\n{\n    let mut count = 0;\n    'steps: loop {\n        if count == limit {\n            break 'steps;\n        }\n        count += 1;\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use in_steps-given\n\n\nabbrev pub in_steps {𝓁} : in_steps-given {𝓁, _}\nin_steps = record { steps = λ _. Unit {0} }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "loop-without-an-invariant",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "Invariants.antt"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn in_steps(limit: u8) -> u8\n    ensures { result ≡ limit }\n{\n    let mut count = 0;\n    'steps: loop {\n        if count == limit {\n            break 'steps;\n        }\n        count += 1;\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "wrong-name-of-the-loop",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "loop-i is not a field of record count-given"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn count(limit: u32) -> u32\n    ensures { result ≡ limit }\n{\n    let mut count = 0;\n    for turn in 0..limit {\n        count = turn + 1;\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count-given\nfrom RattleGenerated.Prelude use ◌≡◌\n\nabbrev pub count {𝓁} : count-given {𝓁, _}\ncount = record { loop-i = λ now. now.count ≡ now.turn }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "count",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn count(limit: u32) -> u32\n    ensures { result ≡ limit }\n{\n    let mut count = 0;\n    for turn in 0..limit {\n        count = turn + 1;\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count-given\nfrom RattleGenerated.Prelude use ◌≡◌, ◌≤◌\n\nabbrev pub count {𝓁} : count-given {𝓁, _}\ncount = record { loop-turn = λ now. (now.count ≡ now.turn) × now.turn ≤ now.args.limit }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "lowered",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn lowered(mut rank: u8) -> u8\n    ensures { result ≤ rank }\n{\n    while rank > 9 {\n        rank -= 1;\n    }\n    rank\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use lowered-given\nfrom RattleGenerated.Prelude use ◌≤◌\n\nabbrev pub lowered {𝓁} : lowered-given {𝓁, _}\nlowered = record { loop-rank = λ now. now.rank ≤ now.args.rank }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "lowered-goes-up",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn lowered(mut rank: u8) -> u8\n    ensures { result ≤ rank }\n{\n    while rank > 9 {\n        rank += 1;\n    }\n    rank\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use lowered-given\nfrom RattleGenerated.Prelude use ◌≤◌\n\nabbrev pub lowered {𝓁} : lowered-given {𝓁, _}\nlowered = record { loop-rank = λ now. now.rank ≤ now.args.rank }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "sum-is-twice-i",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn doubled(limit: u8) -> u16\n    ensures { result ≡ 2 * limit }\n{\n    let (mut sum, mut i) = (0, 0);\n    while i < limit {\n        sum += 2;\n        i += 1;\n    }\n    sum\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use doubled-given\nfrom RattleGenerated.Prelude use ◌*◌, ◌≡◌, ◌≤◌\n\nabbrev pub doubled {𝓁} : doubled-given {𝓁, _}\ndoubled = record { loop-i = λ now. (now.sum ≡ 2 * now.i) × now.i ≤ now.args.limit }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "sum-is-not-i",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "loop-i-preserved"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn doubled(limit: u8) -> u16\n    ensures { result ≡ 2 * limit }\n{\n    let (mut sum, mut i) = (0, 0);\n    while i < limit {\n        sum += 2;\n        i += 1;\n    }\n    sum\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use doubled-given\nfrom RattleGenerated.Prelude use ◌≡◌, ◌≤◌\n\nabbrev pub doubled {𝓁} : doubled-given {𝓁, _}\ndoubled = record { loop-i = λ now. (now.sum ≡ now.i) × now.i ≤ now.args.limit }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "test-turned-around",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "loop-i is not a field"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn doubled(limit: u8) -> u16\n    ensures { result ≡ 2 * limit }\n{\n    let (mut sum, mut i) = (0, 0);\n    while limit > i {\n        sum += 2;\n        i += 1;\n    }\n    sum\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use doubled-given\nfrom RattleGenerated.Prelude use ◌*◌, ◌≡◌, ◌≤◌\n\nabbrev pub doubled {𝓁} : doubled-given {𝓁, _}\ndoubled = record { loop-i = λ now. (now.sum ≡ 2 * now.i) × now.i ≤ now.args.limit }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "backwards",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        index -= 1;\n        sum ^= items[index];\n    }\n    sum\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use backwards-given\nfrom RattleGenerated.Prelude use ◌≤◌\n\nabbrev pub backwards {𝓁} : backwards-given {𝓁, _}\nbackwards = record { loop-index = λ now. now.index ≤ now.index-initial }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "backwards-says-nothing",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "in_bounds-items"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        index -= 1;\n        sum ^= items[index];\n    }\n    sum\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use backwards-given\n\n\nabbrev pub backwards {𝓁} : backwards-given {𝓁, _}\nbackwards = record { loop-index = λ _. Unit {0} }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "count-above",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n    ensures { result ≡ specs.above limit readings.now }\n{\n    let mut count = 0;\n    for &x in readings {\n        if x > limit {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub above : ℕ → List ℕ → ℕ\nabove _ [] = 0\nabove limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_above-given\nfrom Rattle.own.specs use above\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌\n\nabbrev pub count_above {𝓁} : count_above-given {𝓁, _}\ncount_above = record {\n  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "count-above-without-the-second-half",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "overflow_add-count"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n    ensures { result ≡ specs.above limit readings.now }\n{\n    let mut count = 0;\n    for &x in readings {\n        if x > limit {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub above : ℕ → List ℕ → ℕ\nabove _ [] = 0\nabove limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_above-given\nfrom Rattle.own.specs use above\nfrom RattleGenerated.Prelude use ◌+◌, ◌≡◌\n\nabbrev pub count_above {𝓁} : count_above-given {𝓁, _}\ncount_above = record {\n  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now);\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "count-above-at-least",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n    ensures { result ≡ specs.above limit readings.now }\n{\n    let mut count = 0;\n    for &x in readings {\n        if x >= limit {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub above : ℕ → List ℕ → ℕ\nabove _ [] = 0\nabove limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_above-given\nfrom Rattle.own.specs use above\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌\n\nabbrev pub count_above {𝓁} : count_above-given {𝓁, _}\ncount_above = record {\n  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "invariant-without-now",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "RefValue (List ℕ)"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n{\n    let mut count = 0;\n    for &x in readings {\n        if x > limit {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_above-given\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≤◌\n\nabbrev pub count_above {𝓁} : count_above-given {𝓁, _}\ncount_above = record {\n  loop-x = λ now. now.count + length now.x-iterator ≤ length now.readings;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "invariant-with-now",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_above(readings: &[u32], limit: u32) -> usize\n{\n    let mut count = 0;\n    for &x in readings {\n        if x > limit {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_above-given\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≤◌\n\nabbrev pub count_above {𝓁} : count_above-given {𝓁, _}\ncount_above = record {\n  loop-x = λ now. now.count + length now.x-iterator ≤ length now.readings.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "small",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        if x < limit {\n            kept.push(x);\n        }\n    }\n    kept\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use small-given\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use ◌++◌, ◌≡◌\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom std.List use append-nil, append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto, append-nil, append_assoc)\n"
+        ]
+      ]
+    },
+    {
+      "name": "small-with-auto-only",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        if x < limit {\n            kept.push(x);\n        }\n    }\n    kept\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use small-given\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use ◌++◌, ◌≡◌\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "small-at-most",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        if x <= limit {\n            kept.push(x);\n        }\n    }\n    kept\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use small-given\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use ◌++◌, ◌≡◌\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom std.List use append-nil, append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto, append-nil, append_assoc)\n"
+        ]
+      ]
+    },
+    {
+      "name": "small-twice",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        if x < limit {\n            kept.push(x);\n            kept.push(x);\n        }\n    }\n    kept\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use small-given\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use ◌++◌, ◌≡◌\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom std.List use append-nil, append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto, append-nil, append_assoc)\n"
+        ]
+      ]
+    },
+    {
+      "name": "small-skips-all",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        if false {\n            kept.push(x);\n        }\n    }\n    kept\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use small-given\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use ◌++◌, ◌≡◌\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom std.List use append-nil, append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto, append-nil, append_assoc)\n"
+        ]
+      ]
+    },
+    {
+      "name": "zeros",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn count_zeros(items: &[u32]) -> usize\n    ensures { result ≡ specs.zeros items.now }\n{\n    let mut count = 0;\n    for &x in items {\n        if x == 0 {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, eqb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub zeros : List ℕ → ℕ\nzeros [] = 0\nzeros (x ∷ rest) = cond (eqb x 0) 1 0 + zeros rest\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use count_zeros-given\nfrom Rattle.own.specs use zeros\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌\n\nabbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}\ncount_zeros = record { loop-x = λ now. (now.count + zeros now.x-iterator ≡ zeros now.items.now) × (now.count + length now.x-iterator ≤ length now.items.now) }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "small-by-hand",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use [], refl, ◌++◌, ◌∷◌, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\ncheck : (4 ∷ []) ++ below 5 (2 ∷ []) ≡ below 5 (4 ∷ 9 ∷ 2 ∷ [])\ncheck = refl\n"
+        ]
+      ]
+    },
+    {
+      "name": "reference-in-a-measure",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "in a loop's measure, a reference stands for what it points to"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn f(a: &u8) {\n    while *a > 0 {\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use f-given\n\n\nabbrev pub f {𝓁} : f-given {𝓁, _}\nf = record {\n  loop-a = λ _. Unit {0};\n  loop-a-measure = λ now. now.a.now;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "value-in-a-measure",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn f(a: &mut u8) {\n    while *a > 0 {\n        *a -= 1;\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use f-given\n\n\nabbrev pub f {𝓁} : f-given {𝓁, _}\nf = record {\n  loop-a = λ _. Unit {0};\n  loop-a-measure = λ now. now.a;\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "no-measure",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "measure"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn f(a: &mut u8) {\n    while *a > 0 {\n        *a -= 1;\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use f-given\n\n\nabbrev pub f {𝓁} : f-given {𝓁, _}\nf = record { loop-a = λ _. Unit {0} }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "skip-to",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub struct Cursor<'a> {\n    bytes: &'a [u8],\n    at: usize,\n}\n\n#[total]\npub fn skip_to(cursor: &mut Cursor<'_>, end: usize) {\n    let last = end;\n    while cursor.at < last {\n        cursor.at += 1;\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use skip_to-given\nfrom RattleGenerated.Prelude use ◌-◌\n\nabbrev pub skip_to {𝓁} : skip_to-given {𝓁, _}\nskip_to = record { loop-cursor = λ _. Unit {0}; loop-cursor-measure = λ now. now.args.end - now.cursor.at }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "halving-ends",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn halve(mut n: u32) -> u32\n    ensures { result ≤ 1 }\n{\n    while n > 1 {\n        n = n / 2;\n    }\n    n\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use halve-given\n\n\nabbrev pub halve {𝓁} : halve-given {𝓁, _}\nhalve = record { loop-n = λ _. Unit {0}; loop-n-measure = λ now. now.n }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "low-does-not-move",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "loop-low-smaller"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn place(items: &[u32], key: u32) -> usize {\n    let (mut low, mut high) = (0, items.len());\n    while low < high {\n        let middle = low + (high - low) / 2;\n        if items[middle] < key {\n            low = middle;\n        } else {\n            high = middle;\n        }\n    }\n    low\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use place-given\nfrom RattleGenerated.Prelude use length, ◌-◌, ◌≤◌\n\nabbrev pub place {𝓁} : place-given {𝓁, _}\nplace = record { loop-low = λ now. (now.low ≤ now.high) × now.high ≤ length now.items.now; loop-low-measure = λ now. now.high - now.low }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "low-moves",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn place(items: &[u32], key: u32) -> usize {\n    let (mut low, mut high) = (0, items.len());\n    while low < high {\n        let middle = low + (high - low) / 2;\n        if items[middle] < key {\n            low = middle + 1;\n        } else {\n            high = middle;\n        }\n    }\n    low\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use place-given\nfrom RattleGenerated.Prelude use length, ◌-◌, ◌≤◌\n\nabbrev pub place {𝓁} : place-given {𝓁, _}\nplace = record { loop-low = λ now. (now.low ≤ now.high) × now.high ≤ length now.items.now; loop-low-measure = λ now. now.high - now.low }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "settle-without-a-size",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "needs a size"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn settle(again: bool) -> bool {\n    if again { settle(false) } else { true }\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "settle-with-a-size",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\npub fn settle(again: bool) -> bool {\n    if again { settle(false) } else { true }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use Bool, cond, ℕ\n\nabbrev pub settle-size : Bool → ℕ\nsettle-size again = cond again 1 0\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "down",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn down(n: u8) {\n    if n > 0 { down(n - 1) }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ\n\nabbrev pub down-size : ℕ → ℕ\ndown-size n = n\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "down-stays",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn down(n: u8) {\n    if n > 0 { down(n) }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ\n\nabbrev pub down-size : ℕ → ℕ\ndown-size n = n\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "three-by-the-tactic",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn average(a: u8, b: u8) -> u8\n    ensures { result * 2 ≤ a + b }\n{\n    ((a as u16 + b as u16) / 2) as u8\n}\n\nfn low_byte(value: u32) -> u8 {\n    (value & 0xff) as u8\n}\n\nfn below(count: u8) -> u8\n    ghost limit: { ℕ }\n    requires { count < limit }\n    ensures { result < limit }\n{\n    count / 2\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "no-tactic",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn average(a: u8, b: u8) -> u8\n    ensures { result * 2 ≤ a + b }\n{\n    ((a as u16 + b as u16) / 2) as u8\n}\n\nfn low_byte(value: u32) -> u8 {\n    (value & 0xff) as u8\n}\n\nfn below(count: u8) -> u8\n    ghost limit: { ℕ }\n    requires { count < limit }\n    ensures { result < limit }\n{\n    count / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "twice-is-shut",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "has goals that its tactic doesn't prove"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn double_by_lemma(count: u8) -> u8\n    requires { count < 128 }\n    ensures { result ≡ specs.twice count }\n{\n    count * 2\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ℕ, ◌+◌\n\nunfoldable pub twice : ℕ → ℕ\ntwice count = count + count\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "twice-is-open",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn double_by_lemma(count: u8) -> u8\n    requires { count < 128 }\n    ensures { result ≡ specs.twice count }\n{\n    count * 2\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ℕ, ◌+◌\n\nabbrev pub twice : ℕ → ℕ\ntwice count = count + count\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "twice-by-a-lemma",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn double_by_lemma(count: u8) -> u8\n    requires { count < 128 }\n    ensures { result ≡ specs.twice count }\n{\n    count * 2\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ℕ, ◌+◌\n\nunfoldable pub twice : ℕ → ℕ\ntwice count = count + count\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use twice\nfrom RattleGenerated.Prelude use refl, ℕ, ◌+◌, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub twice_lem : (count : ℕ) → twice count ≡ count + count\nunfolding twice\ntwice_lem count = refl\npub ruleset double_by_lemma-default_tactic = (twice_lem)\npub ruleset default_tactic = (auto)\n"
+        ]
+      ]
+    },
+    {
+      "name": "get-or-with-auto",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "ghost { from native.List use get_or };\n\npub fn first(items: &[u32]) -> u32\n    requires { 0 < length items.now }\n    ensures { result ≡ get_or items.now 0 0 }\n{\n    items[0]\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "get-or-with-elements",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "ghost { from native.List use get_or };\n\npub fn first(items: &[u32]) -> u32\n    requires { 0 < length items.now }\n    ensures { result ≡ get_or items.now 0 0 }\n{\n    items[0]\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.core.specs.Lemmas.Auto use with_elements\n\npub ruleset default_tactic = (with_elements)\n"
+        ]
+      ]
+    },
+    {
+      "name": "shift-with-auto",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn bit(k: u32) -> u32\n    requires { k < 32 }\n    ensures { 0 < result }\n{\n    1 << k\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "shift-with-powers",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn bit(k: u32) -> u32\n    requires { k < 32 }\n    ensures { 0 < result }\n{\n    1 << k\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.core.specs.Lemmas.Auto use with_powers\n\npub ruleset default_tactic = (with_powers)\n"
+        ]
+      ]
+    },
+    {
+      "name": "two-tactics",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "mod bits {\n    pub fn bit(k: u32) -> u32\n        requires { k < 32 }\n        ensures { 0 < result }\n    {\n        1 << k\n    }\n}\n\nfn average(a: u8, b: u8) -> u8\n    ensures { result * 2 ≤ a + b }\n{\n    ((a as u16 + b as u16) / 2) as u8\n}\n\nfn low_byte(value: u32) -> u8 {\n    (value & 0xff) as u8\n}\n\nfn below(count: u8) -> u8\n    ghost limit: { ℕ }\n    requires { count < limit }\n    ensures { result < limit }\n{\n    count / 2\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\npub from Rattle.core.specs.Lemmas.Auto use with_powers as bits-default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "powers-only-for-bits",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn bit(k: u32) -> u32\n    requires { k < 32 }\n    ensures { 0 < result }\n{\n    1 << k\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\npub from Rattle.core.specs.Lemmas.Auto use with_powers as bits-default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "claim-too-early",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "has goals that its tactic doesn't prove",
+        "goal prove"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn average(a: u8, b: u8) -> u8 {\n    prove! { a + b < 256 };\n    let (left, right) = (a / 2, b / 2);\n    left + right\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "claim-in-its-place",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn average(a: u8, b: u8) -> u8 {\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "gap-is-at-most-high",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn half_gap(high: u8, low: u8) -> u8\n    requires { low ≤ high }\n{\n    let gap = high - low;\n    prove! { gap ≤ high };\n    gap / 2\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-is-at-most-n",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn half(mut n: u8) -> u8 {\n    n = n / 2;\n    prove! { n ≤ args.n };\n    n\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-is-not-n",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal prove"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn half(mut n: u8) -> u8 {\n    n = n / 2;\n    prove! { n ≡ args.n };\n    n\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "quarters",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn quarters(a: u8, b: u8) -> u8 {\n    let (left, right) = (a / 4, b / 4);\n    prove! { left + right < 127 };\n    left + right + 10\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "quarters-in-one-go",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn quarters(a: u8, b: u8) -> u8\n    ensures { result < 256 }\n{\n    a / 4 + b / 4 + 10\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "max-by-branches",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn max(x: u8, y: u8) -> u8\n    ensures { result ≡ specs.larger x y }\n{\n    if x < y { y } else { x }\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use cond, ltb, ℕ\n\nabbrev pub larger : ℕ → ℕ → ℕ\nlarger x y = cond (ltb x y) y x\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use max-needs\nfrom RattleGenerated.Prelude use [], inl, inr\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub max {𝓁} : max-needs {𝓁}\nmax = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }\n"
+        ]
+      ]
+    },
+    {
+      "name": "gap-in-one-arm",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "?"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn max(x: u8, y: u8) -> u8\n    ensures { result ≡ specs.larger x y }\n{\n    if x < y { y } else { x }\n}\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use cond, ltb, ℕ\n\nabbrev pub larger : ℕ → ℕ → ℕ\nlarger x y = cond (ltb x y) y x\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use max-needs\nfrom RattleGenerated.Prelude use [], inl, inr\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub max {𝓁} : max-needs {𝓁}\nmax = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ ? ] }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "four-arms",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub enum Four {\n    A,\n    B,\n    C,\n    D,\n}\n\npub fn code(four: Four) -> u8\n    ensures { result < 4 }\n{\n    let n = match four {\n        Four::A => 0,\n        Four::B => 1,\n        Four::C => 2,\n        Four::D => 3,\n    };\n    n\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use code-needs\nfrom RattleGenerated.Prelude use [], inl, inr\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub code {𝓁} : code-needs {𝓁}\ncode = record { returns = λ known. elim known.match-four.branch [ inl w ↦ grind_qf | inr (inl w) ↦ grind_qf | inr (inr (inl w)) ↦ grind_qf | inr (inr (inr w)) ↦ grind_qf ] }\n"
+        ]
+      ]
+    },
+    {
+      "name": "below-append",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use List, [], refl, ℕ, ◌++◌, ◌∷◌, ◌≡◌\nfrom std.List use append-nil, append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys\nbelow-append _ [] _ = refl\nbelow-append limit (x ∷ xs) ys = grind (append_assoc, below-append limit xs ys)\n\npub ruleset default_tactic = (auto, append-nil, append_assoc, below-append)\n"
+        ]
+      ]
+    },
+    {
+      "name": "grind-does-no-induction",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "list a lemma about the terms that it did not look into",
+        "grind found no proof"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use List, ℕ, ◌++◌, ◌≡◌\nfrom std.List use append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys\nbelow-append limit xs ys = grind append_assoc\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "above-append",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub above : ℕ → List ℕ → ℕ\nabove _ [] = 0\nabove limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use above\nfrom RattleGenerated.Prelude use List, [], ℕ, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub above-append : (limit : ℕ) (xs ys : List ℕ) → above limit (xs ++ ys) ≡ above limit xs + above limit ys\nabove-append _ [] _ = grind_qf\nabove-append limit (x ∷ xs) ys = grind_qf (above-append limit xs ys)\n"
+        ]
+      ]
+    },
+    {
+      "name": "reverse-counterexample",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use [], refl, ◌∷◌, ◌≡◌\nfrom std.List use reverse\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nleft : below 5 (reverse (1 ∷ 2 ∷ [])) ≡ 2 ∷ 1 ∷ []\nleft = refl\n\nright : below 5 (1 ∷ 2 ∷ []) ≡ 1 ∷ 2 ∷ []\nright = refl\n"
+        ]
+      ]
+    },
+    {
+      "name": "one-typed-step",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom std.Path use ◌∙◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≡ 2 * c = p ∙ q in\n    omega only (step)\n"
+        ]
+      ]
+    },
+    {
+      "name": "omega-in-one-go",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    omega\n"
+        ]
+      ]
+    },
+    {
+      "name": "only-the-gap-is-left",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "?"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≡ 2 * c = ? in\n    grind_qf only (step)\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "the-step-is-not-enough",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "grind_qf"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≤ 4 * c = ? in\n    grind_qf only (step)\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "two-cases",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use [], inl, inr, min, ℕ, ◌<◌, ◌≡◌, ◌≤◌, ◌⊎◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsmall : (n : ℕ) → min n 1 ≤ n\nsmall n =\n    let cases : (n ≡ 0) ⊎ (0 < n) = omega in\n    elim cases [ inl zero_case ↦ omega | inr more ↦ omega ]\n"
+        ]
+      ]
+    },
+    {
+      "name": "suc-and-plus-one",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Prim.Native.Nat use suc\nfrom RattleGenerated.Prelude use List, take, ℕ, ◌+◌, ◌≡◌\nfrom std.Path use ap\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nbridge : (i : ℕ) (xs : List ℕ) → take (i + 1) xs ≡ take (suc i) xs\nbridge i xs = let next : i + 1 ≡ suc i = omega in ap (λ n. take n xs) next\n"
+        ]
+      ]
+    },
+    {
+      "name": "suc-is-not-refl",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "expected type"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Prim.Native.Nat use suc\nfrom RattleGenerated.Prelude use refl, ℕ, ◌+◌, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nbridge : (i : ℕ) → i + 1 ≡ suc i\nbridge i = refl\n"
+        ]
+      ]
+    },
+    {
+      "name": "lemma-with-arguments",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.specs use below\nfrom RattleGenerated.Prelude use List, [], refl, ℕ, ◌++◌, ◌∷◌, ◌≡◌\nfrom std.List use append_assoc\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys\nbelow-append _ [] _ = refl\nbelow-append limit (x ∷ xs) ys = grind (append_assoc, below-append limit xs ys)\n\nagain : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys\nagain limit xs ys = grind (below-append limit xs ys)\n"
+        ]
+      ]
+    },
+    {
+      "name": "list-of-the-wrong-numbers",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "std.Nat.ℕ"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn first(items: &[u32]) -> u32\n    requires { 0 < length items.now }\n    ensures { result ≡ specs.first items.now }\n{\n    items[0]\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from std.Nat use ℕ\nfrom std.List use List, [], ◌∷◌\n\nabbrev pub first : List ℕ → ℕ\nfirst [] = 0\nfirst (x ∷ rest) = x\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "list-of-native-numbers",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use List, [], ◌∷◌, ℕ\n\nabbrev pub first : List ℕ → ℕ\nfirst [] = 0\nfirst (x ∷ rest) = x\n"
+        ]
+      ]
+    },
+    {
+      "name": "laws-as-quoted",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use List, Some, [], bit_and, drop, length, take, ℕ, ◌&&◌, ◌++◌, ◌+◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≢◌\nfrom Rattle.core.specs.Lemmas.Unsafe.Elements use at_set_other, at_set_same, drop_next, take_next\nfrom native.List use get_elem?, set, length-append, length-set, take-append-drop\nfrom native.Bits use test_bit, test_bit-bit_and\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nmy-length-append : {A : Type 0} (s t : List A) → length (s ++ t) ≡ length s + length t\nmy-length-append = length-append\n\nmy-length-set : {A : Type 0} (l : List A) (i : ℕ) (a : A) → length (set l i a) ≡ length l\nmy-length-set = length-set\n\nmy-take-append-drop : {A : Type 0} (i : ℕ) (l : List A) → take i l ++ drop i l ≡ l\nmy-take-append-drop = take-append-drop\n\nmy-take_next : {A : Type 0} (list : List A) (i : ℕ) {x : A} → get_elem? list i ≡ Some x → take (i + 1) list ≡ take i list ++ [ x ]\nmy-take_next = take_next\n\nmy-drop_next : {A : Type 0} (list : List A) (i : ℕ) {x : A} → get_elem? list i ≡ Some x → drop i list ≡ x ∷ drop (i + 1) list\nmy-drop_next = drop_next\n\nmy-at_set_same : {A : Type 0} (list : List A) (i : ℕ) (v : A) → i < length list → get_elem? (set list i v) i ≡ Some v\nmy-at_set_same = at_set_same\n\nmy-at_set_other : {A : Type 0} (list : List A) (i k : ℕ) (v : A) → k ≢ i → get_elem? (set list i v) k ≡ get_elem? list k\nmy-at_set_other = at_set_other\n\nmy-test_bit-bit_and : (a b i : ℕ) → test_bit (bit_and a b) i ≡ (test_bit a i && test_bit b i)\nmy-test_bit-bit_and = test_bit-bit_and\n"
+        ]
+      ]
+    },
+    {
+      "name": "laws-of-the-tasks",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use List, length, ℕ, ◌<◌, ◌≡◌\nfrom native.List use get_or, replicate, length-map, length-replicate, get_or-replicate\nfrom std.List use map\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\na : {A B : Type 0} (l : List A) (f : A → B) → length (map f l) ≡ length l\na = length-map\n\nb : {A : Type 0} (n : ℕ) (a : A) → length (replicate n a) ≡ n\nb = length-replicate\n\nc : {A : Type 0} (a d : A) {i : ℕ} (n : ℕ) → i < n → get_or (replicate n a) i d ≡ a\nc = get_or-replicate\n"
+        ]
+      ]
+    },
+    {
+      "name": "enum-in-a-module",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "has no E that can be named from here"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "mod m {\n    pub enum E {\n        First,\n        Second,\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from Rattle.own.types use E\n\nabbrev pub same : E → E\nsame e = e\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "enum-in-a-module-renamed",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "mod m {\n    pub enum E {\n        First,\n        Second,\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ],
+        [
+          "own/specs/Lib.antt",
+          null,
+          "from Rattle.own.types use m-E as E\n\nabbrev pub same : E → E\nsame e = e\n"
+        ]
+      ]
+    },
+    {
+      "name": "bool-is-no-claim",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "but this has type `Bool`"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn less(a: u8, b: u8) -> bool\n    ensures { ltb a b }\n{\n    true\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "bool-compared",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn small(a: u8, b: u8)\n    requires { ltb a b ≡ true }\n    ensures { a < b }\n{}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "vector-at-the-end",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn fill(v: &mut Vec<u8>, n: usize)\n    ensures { length v.new ≡ length v.old + n }\n{\n    for i in 0..n {\n        v.push(0);\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use fill-given\nfrom RattleGenerated.Prelude use length, ◌≡◌\n\nabbrev pub fill {𝓁} : fill-given {𝓁, _}\nfill = record { loop-i = λ now. length now.v.new ≡ now.i }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "vector-as-it-is-now",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn fill(v: &mut Vec<u8>, n: usize)\n    ensures { length v.new ≡ length v.old + n }\n{\n    for i in 0..n {\n        v.push(0);\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Invariants.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod invariants ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.given use fill-given\nfrom RattleGenerated.Prelude use length, ◌+◌, ◌≡◌, ◌≤◌\n\nabbrev pub fill {𝓁} : fill-given {𝓁, _}\nfill = record { loop-i = λ now. (length now.v.old ≡ length now.args.v.old + now.i) × now.i ≤ now.args.n }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "all-goals-of-a-function",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "zzz"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use add-needs\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub add {𝓁} : add-needs {𝓁}\nadd = record { zzz = tt }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "all-facts-of-a-goal",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "zzz"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn add(a: u8, b: u8) -> u8\n    requires { a + b < 100 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use add-returns-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub add-returns {𝓁} : add-returns-goal {𝓁}\nadd-returns known = known.zzz\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "needs-with-a-wrong-type",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "expected type"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn neg(a: i32)\n    requires { a < 0 }\n{}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "generic-answer",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn same<T>(value: T) -> T {\n    let moved = value;\n    prove! { (other : T) → other ≡ args.value → other ≡ moved };\n    moved\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use same-needs\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub same {𝓁} : (generics : _) → same-needs {𝓁} generics\nsame _ = record { prove = λ _ _ is_it. is_it }\n"
+        ]
+      ]
+    },
+    {
+      "name": "generic-answer-without-generics",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "Generics"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn same<T>(value: T) -> T {\n    let moved = value;\n    prove! { (other : T) → other ≡ args.value → other ≡ moved };\n    moved\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use same-needs\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub same {𝓁} : same-needs {𝓁}\nsame = record { prove = λ _ _ is_it. is_it }\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "one-that-promises-nothing",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result < 256 }\n{\n    2\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "axiom-not-listed",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "rests on the axiom `Prim.Axiom.lem`"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use [], ◌≤◌\nfrom Prim.Axiom use lem\nfrom native.Bridge use le_prop\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub classically : 1 ≤ 9\nclassically = elim (lem (1 ≤ 9) le_prop) [ yes it ↦ it | no _ ↦ omega ]\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "no-axiom-needed",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub classically : 1 ≤ 9\nclassically = omega\n"
+        ]
+      ]
+    },
+    {
+      "name": "axiom-listed",
+      "target": "//shapes",
+      "expect": "proved",
+      "changes": [
+        [
+          "shapes/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n"
+        ],
+        [
+          "shapes/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use [], ◌≤◌\nfrom Prim.Axiom use lem\nfrom native.Bridge use le_prop\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub classically : 1 ≤ 9\nclassically = elim (lem (1 ≤ 9) le_prop) [ yes it ↦ it | no _ ↦ omega ]\n"
+        ],
+        [
+          "shapes/BUILD.bazel",
+          "    name = \"shapes\",",
+          "    name = \"shapes\",\n    axioms = [\"Prim.Axiom.lem\"],"
+        ]
+      ]
+    },
+    {
+      "name": "crate-above-must-list-it",
+      "target": "//draw",
+      "expect": "refused",
+      "message": [
+        "Prim.Axiom.lem"
+      ],
+      "changes": [
+        [
+          "shapes/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n"
+        ],
+        [
+          "shapes/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use [], ◌≤◌\nfrom Prim.Axiom use lem\nfrom native.Bridge use le_prop\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub classically : 1 ≤ 9\nclassically = elim (lem (1 ≤ 9) le_prop) [ yes it ↦ it | no _ ↦ omega ]\n"
+        ],
+        [
+          "shapes/BUILD.bazel",
+          "    name = \"shapes\",",
+          "    name = \"shapes\",\n    axioms = [\"Prim.Axiom.lem\"],"
+        ],
+        [
+          "draw/src/lib.rt",
+          null,
+          "pub fn two() -> u8\n    ensures { result ≡ 1 }\n{\n    shapes::one()\n}\n"
+        ],
+        [
+          "draw/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "crate-above-lists-it",
+      "target": "//draw",
+      "expect": "proved",
+      "changes": [
+        [
+          "shapes/src/lib.rt",
+          null,
+          "pub fn one() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n"
+        ],
+        [
+          "shapes/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use [], ◌≤◌\nfrom Prim.Axiom use lem\nfrom native.Bridge use le_prop\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub classically : 1 ≤ 9\nclassically = elim (lem (1 ≤ 9) le_prop) [ yes it ↦ it | no _ ↦ omega ]\n"
+        ],
+        [
+          "shapes/BUILD.bazel",
+          "    name = \"shapes\",",
+          "    name = \"shapes\",\n    axioms = [\"Prim.Axiom.lem\"],"
+        ],
+        [
+          "draw/BUILD.bazel",
+          "    name = \"draw\",",
+          "    name = \"draw\",\n    axioms = [\"Prim.Axiom.lem\"],"
+        ],
+        [
+          "draw/src/lib.rt",
+          null,
+          "pub fn two() -> u8\n    ensures { result ≡ 1 }\n{\n    shapes::one()\n}\n"
+        ],
+        [
+          "draw/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "verdict-with-an-axiom",
+      "command": "bazel build --override_module=rattle=\"$RATTLE_WORKSPACE\" //prog 2>&1; e=$?; find -L bazel-bin/prog -maxdepth 1 -name \"*verdict*\" | while read f; do echo \"== $f\"; head -c 1500 \"$f\"; done; exit $e",
+      "expect": "proved",
+      "changes": [
+        [
+          "prog/src/main.rt",
+          null,
+          "fn main() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n"
+        ],
+        [
+          "prog/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use [], ◌≤◌\nfrom Prim.Axiom use lem\nfrom native.Bridge use le_prop\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub classically : 1 ≤ 9\nclassically = elim (lem (1 ≤ 9) le_prop) [ yes it ↦ it | no _ ↦ omega ]\n"
+        ],
+        [
+          "prog/BUILD.bazel",
+          "    name = \"prog\",",
+          "    name = \"prog\",\n    axioms = [\"Prim.Axiom.lem\"],"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "axiom-of-our-own",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "axiom"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌<◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\naxiom pub small : (n : ℕ) → n < 1000\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "bug-with-values",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "overflow_add-result"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn f(a: u8) -> u8 { let half = a / 2 + 1; half + a }\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "large-match-with-returns",
+      "command": "timeout 1500 bazel build --override_module=rattle=\"$RATTLE_WORKSPACE\" //own 2>&1 | tail -40; exit ${PIPESTATUS[0]}",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn first() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n\n#[total]\nfn second() -> u8\n    ensures { result ≡ 2 }\n{\n    2\n}\n\n#[total]\nfn work(code: u8) -> u8\n    ensures { result ≤ 2 }\n{\n    match code {\n        0 => return second(),\n        1 => return first(),\n        2 => return second(),\n        3 => return first(),\n        4 => return second(),\n        5 => return first(),\n        6 => return second(),\n        7 => return first(),\n        8 => return second(),\n        9 => return first(),\n        10 => return second(),\n        11 => return first(),\n        12 => return second(),\n        13 => return first(),\n        14 => return second(),\n        15 => return first(),\n        16 => return second(),\n        17 => return first(),\n        18 => return second(),\n        19 => return first(),\n        20 => return second(),\n        21 => return first(),\n        22 => return second(),\n        23 => return first(),\n        24 => return second(),\n        25 => return first(),\n        26 => return second(),\n        27 => return first(),\n        28 => return second(),\n        29 => return first(),\n        30 => return second(),\n        31 => return first(),\n        32 => return second(),\n        33 => return first(),\n        34 => return second(),\n        35 => return first(),\n        36 => return second(),\n        37 => return first(),\n        38 => return second(),\n        39 => return first(),\n        40 => return second(),\n        41 => return first(),\n        42 => return second(),\n        43 => return first(),\n        44 => return second(),\n        45 => return first(),\n        46 => return second(),\n        47 => return first(),\n        48 => return second(),\n        49 => return first(),\n        50 => return second(),\n        51 => return first(),\n        52 => return second(),\n        53 => return first(),\n        54 => return second(),\n        55 => return first(),\n        56 => return second(),\n        57 => return first(),\n        58 => return second(),\n        59 => return first(),\n        60 => return second(),\n        61 => return first(),\n        62 => return second(),\n        63 => return first(),\n        64 => return second(),\n        65 => return first(),\n        66 => return second(),\n        67 => return first(),\n        68 => return second(),\n        69 => return first(),\n        70 => return second(),\n        71 => return first(),\n        72 => return second(),\n        73 => return first(),\n        74 => return second(),\n        75 => return first(),\n        76 => return second(),\n        77 => return first(),\n        78 => return second(),\n        79 => return first(),\n        80 => return second(),\n        81 => return first(),\n        82 => return second(),\n        83 => return first(),\n        84 => return second(),\n        85 => return first(),\n        86 => return second(),\n        87 => return first(),\n        88 => return second(),\n        89 => return first(),\n        90 => return second(),\n        91 => return first(),\n        92 => return second(),\n        93 => return first(),\n        94 => return second(),\n        95 => return first(),\n        96 => return second(),\n        97 => return first(),\n        98 => return second(),\n        99 => return first(),\n        100 => return second(),\n        101 => return first(),\n        102 => return second(),\n        103 => return first(),\n        104 => return second(),\n        105 => return first(),\n        106 => return second(),\n        107 => return first(),\n        108 => return second(),\n        109 => return first(),\n        110 => return second(),\n        111 => return first(),\n        112 => return second(),\n        113 => return first(),\n        114 => return second(),\n        115 => return first(),\n        116 => return second(),\n        117 => return first(),\n        118 => return second(),\n        119 => return first(),\n        120 => return second(),\n        121 => return first(),\n        122 => return second(),\n        123 => return first(),\n        124 => return second(),\n        125 => return first(),\n        126 => return second(),\n        127 => return first(),\n        128 => return second(),\n        129 => return first(),\n        130 => return second(),\n        131 => return first(),\n        132 => return second(),\n        133 => return first(),\n        134 => return second(),\n        135 => return first(),\n        136 => return second(),\n        137 => return first(),\n        138 => return second(),\n        139 => return first(),\n        140 => return second(),\n        141 => return first(),\n        142 => return second(),\n        143 => return first(),\n        144 => return second(),\n        145 => return first(),\n        146 => return second(),\n        147 => return first(),\n        148 => return second(),\n        149 => return first(),\n        150 => return second(),\n        151 => return first(),\n        152 => return second(),\n        153 => return first(),\n        154 => return second(),\n        155 => return first(),\n        156 => return second(),\n        157 => return first(),\n        158 => return second(),\n        159 => return first(),\n        160 => return second(),\n        161 => return first(),\n        162 => return second(),\n        163 => return first(),\n        164 => return second(),\n        165 => return first(),\n        166 => return second(),\n        167 => return first(),\n        168 => return second(),\n        169 => return first(),\n        170 => return second(),\n        171 => return first(),\n        172 => return second(),\n        173 => return first(),\n        174 => return second(),\n        175 => return first(),\n        176 => return second(),\n        177 => return first(),\n        178 => return second(),\n        179 => return first(),\n        180 => return second(),\n        181 => return first(),\n        182 => return second(),\n        183 => return first(),\n        184 => return second(),\n        185 => return first(),\n        186 => return second(),\n        187 => return first(),\n        188 => return second(),\n        189 => return first(),\n        190 => return second(),\n        191 => return first(),\n        192 => return second(),\n        193 => return first(),\n        194 => return second(),\n        195 => return first(),\n        196 => return second(),\n        197 => return first(),\n        198 => return second(),\n        199 => return first(),\n        200 => return second(),\n        201 => return first(),\n        _ => return first(),\n    }\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "large-match-joined",
+      "command": "timeout 1500 bazel build --override_module=rattle=\"$RATTLE_WORKSPACE\" //own 2>&1 | tail -40; exit ${PIPESTATUS[0]}",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "#[total]\nfn first() -> u8\n    ensures { result ≡ 1 }\n{\n    1\n}\n\n#[total]\nfn second() -> u8\n    ensures { result ≡ 2 }\n{\n    2\n}\n\n#[total]\nfn work(code: u8) -> u8\n    ensures { result ≤ 2 }\n{\n    let value = match code {\n        0 => second(),\n        1 => first(),\n        2 => second(),\n        3 => first(),\n        4 => second(),\n        5 => first(),\n        6 => second(),\n        7 => first(),\n        8 => second(),\n        9 => first(),\n        10 => second(),\n        11 => first(),\n        12 => second(),\n        13 => first(),\n        14 => second(),\n        15 => first(),\n        16 => second(),\n        17 => first(),\n        18 => second(),\n        19 => first(),\n        20 => second(),\n        21 => first(),\n        22 => second(),\n        23 => first(),\n        24 => second(),\n        25 => first(),\n        26 => second(),\n        27 => first(),\n        28 => second(),\n        29 => first(),\n        30 => second(),\n        31 => first(),\n        32 => second(),\n        33 => first(),\n        34 => second(),\n        35 => first(),\n        36 => second(),\n        37 => first(),\n        38 => second(),\n        39 => first(),\n        40 => second(),\n        41 => first(),\n        42 => second(),\n        43 => first(),\n        44 => second(),\n        45 => first(),\n        46 => second(),\n        47 => first(),\n        48 => second(),\n        49 => first(),\n        50 => second(),\n        51 => first(),\n        52 => second(),\n        53 => first(),\n        54 => second(),\n        55 => first(),\n        56 => second(),\n        57 => first(),\n        58 => second(),\n        59 => first(),\n        60 => second(),\n        61 => first(),\n        62 => second(),\n        63 => first(),\n        64 => second(),\n        65 => first(),\n        66 => second(),\n        67 => first(),\n        68 => second(),\n        69 => first(),\n        70 => second(),\n        71 => first(),\n        72 => second(),\n        73 => first(),\n        74 => second(),\n        75 => first(),\n        76 => second(),\n        77 => first(),\n        78 => second(),\n        79 => first(),\n        80 => second(),\n        81 => first(),\n        82 => second(),\n        83 => first(),\n        84 => second(),\n        85 => first(),\n        86 => second(),\n        87 => first(),\n        88 => second(),\n        89 => first(),\n        90 => second(),\n        91 => first(),\n        92 => second(),\n        93 => first(),\n        94 => second(),\n        95 => first(),\n        96 => second(),\n        97 => first(),\n        98 => second(),\n        99 => first(),\n        100 => second(),\n        101 => first(),\n        102 => second(),\n        103 => first(),\n        104 => second(),\n        105 => first(),\n        106 => second(),\n        107 => first(),\n        108 => second(),\n        109 => first(),\n        110 => second(),\n        111 => first(),\n        112 => second(),\n        113 => first(),\n        114 => second(),\n        115 => first(),\n        116 => second(),\n        117 => first(),\n        118 => second(),\n        119 => first(),\n        120 => second(),\n        121 => first(),\n        122 => second(),\n        123 => first(),\n        124 => second(),\n        125 => first(),\n        126 => second(),\n        127 => first(),\n        128 => second(),\n        129 => first(),\n        130 => second(),\n        131 => first(),\n        132 => second(),\n        133 => first(),\n        134 => second(),\n        135 => first(),\n        136 => second(),\n        137 => first(),\n        138 => second(),\n        139 => first(),\n        140 => second(),\n        141 => first(),\n        142 => second(),\n        143 => first(),\n        144 => second(),\n        145 => first(),\n        146 => second(),\n        147 => first(),\n        148 => second(),\n        149 => first(),\n        150 => second(),\n        151 => first(),\n        152 => second(),\n        153 => first(),\n        154 => second(),\n        155 => first(),\n        156 => second(),\n        157 => first(),\n        158 => second(),\n        159 => first(),\n        160 => second(),\n        161 => first(),\n        162 => second(),\n        163 => first(),\n        164 => second(),\n        165 => first(),\n        166 => second(),\n        167 => first(),\n        168 => second(),\n        169 => first(),\n        170 => second(),\n        171 => first(),\n        172 => second(),\n        173 => first(),\n        174 => second(),\n        175 => first(),\n        176 => second(),\n        177 => first(),\n        178 => second(),\n        179 => first(),\n        180 => second(),\n        181 => first(),\n        182 => second(),\n        183 => first(),\n        184 => second(),\n        185 => first(),\n        186 => second(),\n        187 => first(),\n        188 => second(),\n        189 => first(),\n        190 => second(),\n        191 => first(),\n        192 => second(),\n        193 => first(),\n        194 => second(),\n        195 => first(),\n        196 => second(),\n        197 => first(),\n        198 => second(),\n        199 => first(),\n        200 => second(),\n        201 => first(),\n        _ => first(),\n    };\n    value\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    }
+  ]
+}

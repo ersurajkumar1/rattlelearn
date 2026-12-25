@@ -1,0 +1,1 @@
+{ "name": "scratch", "src": ".", "mounts": { "std": "../lib" } }

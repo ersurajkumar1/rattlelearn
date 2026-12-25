@@ -1,0 +1,1 @@
+{ "name": "toy", "native-extensions": ["nat"], "mounts": { "native": "../lib/native", "std": "../lib" } }

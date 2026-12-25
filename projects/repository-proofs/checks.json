@@ -1,0 +1,659 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "proof-examples",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/borrows //compiler/proving/proof-terms/tests/examples/calls/names //compiler/proving/proof-terms/tests/examples/claims //compiler/proving/proof-terms/tests/examples/closures //compiler/proving/proof-terms/tests/examples/lists //compiler/proving/proof-terms/tests/examples/recursion //compiler/proving/proof-terms/tests/examples/recursion/for_loops //compiler/proving/proof-terms/tests/examples/recursion/labels //compiler/proving/proof-terms/tests/examples/resources/destructors //compiler/proving/proof-terms/tests/examples/scalars/checked //compiler/proving/proof-terms/tests/examples/scalars/discriminants //compiler/proving/proof-terms/tests/examples/scalars/imported //compiler/proving/proof-terms/tests/examples/scalars/ranges //compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "prover-examples",
+      "in_rattle": true,
+      "target": "//tests/prover/scalars/arrays //tests/prover/scalars/limits //tests/prover/scalars/parameters //tests/prover/tactics //tests/prover/vectors //tests/prover/imports",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "programs",
+      "in_rattle": true,
+      "target": "//tests/programs/by_hand/clauses //tests/programs/orders/sorted //tests/programs/separate/a //tests/programs/separate/b //tests/programs/separate/c //tests/programs/set/app",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "set-to-0",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/borrows",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/borrows/src/lib.rt",
+          "    *target = value;\n",
+          "    *target = 0;\n"
+        ]
+      ]
+    },
+    {
+      "name": "swap-copies",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/borrows",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/borrows/src/lib.rt",
+          "    *right = kept;",
+          "    *right = *left;"
+        ]
+      ]
+    },
+    {
+      "name": "pick-the-other",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/borrows",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/borrows/src/lib.rt",
+          "if is_left { left } else { right }",
+          "if is_left { right } else { left }"
+        ]
+      ]
+    },
+    {
+      "name": "drain-to-1",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/borrows",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/borrows/src/lib.rt",
+          "while *count > 0",
+          "while *count > 1"
+        ]
+      ]
+    },
+    {
+      "name": "both-ignores-value",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/calls/names",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/calls/names/src/lib.rt",
+          "set(place, alone(value))",
+          "set(place, alone(true))"
+        ]
+      ]
+    },
+    {
+      "name": "halves-over-100",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/claims",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/claims/src/lib.rt",
+          "prove! { left + right < 256 }",
+          "prove! { left + right < 100 }"
+        ]
+      ]
+    },
+    {
+      "name": "pair-of-2",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/claims",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/claims/src/lib.rt",
+          "    *first = 1;",
+          "    *first = 2;"
+        ]
+      ]
+    },
+    {
+      "name": "seven-is-below",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/claims",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/claims/src/lib.rt",
+          "if n == 7 {",
+          "if n == 6 {"
+        ]
+      ]
+    },
+    {
+      "name": "count-closure",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/closures",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/closures/src/lib.rt",
+          "    n + 1\n}",
+          "    n + 2\n}"
+        ]
+      ]
+    },
+    {
+      "name": "settle-again",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/recursion",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/recursion/src/lib.rt",
+          "settle(false)",
+          "settle(again)"
+        ]
+      ]
+    },
+    {
+      "name": "count-one-less",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/recursion/for_loops",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/recursion/for_loops/src/lib.rt",
+          "count = turn + 1;",
+          "count = turn;"
+        ]
+      ]
+    },
+    {
+      "name": "spend-nothing",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/recursion/for_loops",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/recursion/for_loops/src/lib.rt",
+          "fuel -= cost;",
+          "fuel -= 0;"
+        ]
+      ]
+    },
+    {
+      "name": "double-adds-1",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/imported",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/imported/src/lib.rt",
+          "sum += 2;",
+          "sum += 1;"
+        ]
+      ]
+    },
+    {
+      "name": "top-is-253",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/discriminants",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/discriminants/src/lib.rt",
+          "Nearly = 254",
+          "Nearly = 253"
+        ]
+      ]
+    },
+    {
+      "name": "third-of-two",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/ranges",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/ranges/src/lib.rt",
+          "    all[2]\n",
+          "    all[4]\n"
+        ]
+      ]
+    },
+    {
+      "name": "each-index-stays",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/ranges",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/ranges/src/lib.rt",
+          "        index += 1;",
+          "        index += 0;"
+        ]
+      ]
+    },
+    {
+      "name": "backwards-one-too-far",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/ranges",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/ranges/src/lib.rt",
+          "items[index]",
+          "items[index + 1]"
+        ]
+      ]
+    },
+    {
+      "name": "cursor-stays",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/ranges",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/ranges/src/lib.rt",
+          "cursor.at += 1;",
+          "cursor.at += 0;"
+        ]
+      ]
+    },
+    {
+      "name": "inner-first",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "    t.1.1\n",
+          "    t.1.0\n"
+        ]
+      ]
+    },
+    {
+      "name": "rotate-wrong",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "(b, c, d, a)",
+          "(b, c, a, d)"
+        ]
+      ]
+    },
+    {
+      "name": "middle-is-8",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "    t.1 = 7;",
+          "    t.1 = 8;"
+        ]
+      ]
+    },
+    {
+      "name": "write-0",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "*t.1 = t.0;",
+          "*t.1 = 0;"
+        ]
+      ]
+    },
+    {
+      "name": "row-out-of-range",
+      "in_rattle": true,
+      "target": "//tests/prover/scalars/arrays",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/prover/scalars/arrays/src/lib.rt",
+          "requires { index < 3 }",
+          "requires { index < 4 }"
+        ]
+      ]
+    },
+    {
+      "name": "next-at-the-limit",
+      "in_rattle": true,
+      "target": "//tests/prover/scalars/limits",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/prover/scalars/limits/src/lib.rt",
+          "n < types.LIMIT",
+          "n ≤ types.LIMIT"
+        ]
+      ]
+    },
+    {
+      "name": "signed-swapped",
+      "in_rattle": true,
+      "target": "//tests/prover/scalars/limits",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/prover/scalars/limits/src/lib.rt",
+          "(signs::LEAST, signs::GREATEST, signs::BACK)",
+          "(signs::LEAST, signs::GREATEST, 2)"
+        ]
+      ]
+    },
+    {
+      "name": "green-light",
+      "in_rattle": true,
+      "target": "//tests/prover/imports",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/prover/imports/src/lib.rt",
+          "    Light::Red\n",
+          "    Light::Green\n"
+        ]
+      ]
+    },
+    {
+      "name": "minus-two",
+      "in_rattle": true,
+      "target": "//tests/prover/scalars/parameters",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/prover/scalars/parameters/src/lib.rt",
+          "offset::<-3>()",
+          "offset::<-2>()"
+        ]
+      ]
+    },
+    {
+      "name": "previous-of-0",
+      "in_rattle": true,
+      "target": "//tests/prover/tactics",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "tests/prover/tactics/src/lib.rt",
+          "requires { 0 < count }",
+          "requires { 0 ≤ count }"
+        ]
+      ]
+    },
+    {
+      "name": "greets-twice",
+      "in_rattle": true,
+      "target": "//tests/programs/by_hand/clauses",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/by_hand/clauses/src/lib.rt",
+          "    io::write(1, b\"hi\")",
+          "    let _ = io::write(1, b\"hi\");\n    io::write(1, b\"hi\")"
+        ]
+      ]
+    },
+    {
+      "name": "best-is-the-first",
+      "in_rattle": true,
+      "target": "//tests/programs/separate/a",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "    max(x.score(), y.score())",
+          "    max(x.score(), x.score())"
+        ]
+      ]
+    },
+    {
+      "name": "score-says-nothing",
+      "in_rattle": true,
+      "target": "//tests/programs/separate/a",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "    fn score(&self) -> u8\n        ensures { result ≡ value self.now };",
+          "    fn score(&self) -> u8;"
+        ]
+      ]
+    },
+    {
+      "name": "weak-best",
+      "in_rattle": true,
+      "target": "//tests/programs/separate/b",
+      "expect": "refused",
+      "message": [
+        "score"
+      ],
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "    ensures { result ≡ specs.larger (T-Score.value x.now) (T-Score.value y.now) }",
+          "    ensures { T-Score.value x.now ≤ result }"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "sorted-wrong",
+      "in_rattle": true,
+      "target": "//tests/programs/orders/sorted",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/orders/sorted/src/lib.rt",
+          "            Pair { low: b, high: a }",
+          "            Pair { low: a, high: b }"
+        ]
+      ]
+    },
+    {
+      "name": "forgets-to-insert",
+      "in_rattle": true,
+      "target": "//tests/programs/set/app",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "tests/programs/set/app/src/main.rt",
+          "    it.tree.insert(key);\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "leaf-of-40",
+      "in_rattle": true,
+      "target": "//tests/programs/separate/c",
+      "expect": "refused",
+      "message": [
+        "proofs/"
+      ],
+      "changes": [
+        [
+          "tests/programs/separate/c/src/main.rt",
+          "Tree::Leaf(41)",
+          "Tree::Leaf(40)"
+        ]
+      ]
+    },
+    {
+      "name": "test-advice",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover:advice_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "test-printing",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover:printing_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "test-refusals",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover:refusals_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "test-axioms",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover/axioms:refusals_test //tests/prover/axioms/digits:digits_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "test-dev",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover/dev:dev_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "test-parameters",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover/scalars/parameters:parameters_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "test-statics",
+      "in_rattle": true,
+      "command": "bazel test //tests/prover/imports:statics_test --test_output=errors 2>&1",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "exprc",
+      "in_rattle": true,
+      "target": "//examples/exprc",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "exprc-neg",
+      "in_rattle": true,
+      "target": "//examples/exprc",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "examples/exprc/src/expr.rt",
+          "x.wrapping_neg()",
+          "x"
+        ]
+      ]
+    }
+  ]
+}
