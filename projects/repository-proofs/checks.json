@@ -645,7 +645,7 @@
       "target": "//examples/exprc",
       "expect": "refused",
       "message": [
-        "goal"
+        "proofs/Expr.antt"
       ],
       "changes": [
         [

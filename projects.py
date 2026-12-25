@@ -35,7 +35,7 @@ def apply(files: dict[str, str], changes: list[list[str | None]]) -> dict[str, s
 def shell(command: list[str] | str, folder: Path, timeout: int) -> subprocess.CompletedProcess[str]:
     program = "/bin/bash" if isinstance(command, str) else None
     return subprocess.run(
-        command, shell=bool(program), executable=program, cwd=folder, capture_output=True, text=True, timeout=timeout
+        command, shell=bool(program), executable=program, cwd=folder, capture_output=True, text=True, errors="replace", timeout=timeout
     )
 
 
