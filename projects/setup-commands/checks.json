@@ -219,7 +219,7 @@
       "command": "(sleep 5; echo; sleep 5) | timeout 30 build/rattle build --unproved --incremental --crate-name bank --output build/bank \\\n    --library-crates core,os,access,heap,global,alloc,std \\\n    $(for c in core os access heap global alloc std; do echo $c=bazel-bin/library/$c/$c.rti; done) \\\n    bank=tests/first_programs/bank/src/main.rt,core,std; code=$?; test $code = 0 -o $code = 124 && build/bank | tail -1",
       "expect": "output",
       "changes": [],
-      "stdout": "total: 150.50\n"
+      "stdout": "ok\nok\ntotal: 150.50\n"
     },
     {
       "name": "outside-project",

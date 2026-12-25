@@ -45,7 +45,7 @@
       "target": "//app",
       "expect": "refused",
       "message": [
-        "private"
+        "nothing named `BOTH` is in scope"
       ],
       "changes": [
         [
