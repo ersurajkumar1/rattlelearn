@@ -1,0 +1,37 @@
+//! Moves some money, and prints the balances.
+
+use ledger::{Ledger, Refusal};
+
+#[unconfined]
+fn main() {
+    let mut ledger = Ledger::new();
+    let ines = ledger.open();
+    let tomas = ledger.open();
+
+    report("deposit", ledger.deposit(ines, 12_050));
+    report("transfer", ledger.transfer(ines, tomas, 2_525));
+    report("transfer", ledger.transfer(tomas, ines, 90_000));
+    report("transfer", ledger.transfer(ines, 7, 100));
+
+    show("Ines", ledger.balance(ines));
+    show("Tomas", ledger.balance(tomas));
+    show("total", Some(ledger.total()));
+}
+
+#[unconfined]
+fn report(what: &str, result: Result<(), Refusal>) {
+    match result {
+        Ok(()) => println!("{what}: done"),
+        Err(Refusal::NoAccount) => println!("{what}: no such account"),
+        Err(Refusal::TooLittle) => println!("{what}: not enough money"),
+        Err(Refusal::TooMuch) => println!("{what}: the total gets too big"),
+    }
+}
+
+#[unconfined]
+fn show(name: &str, balance: Option<u64>) {
+    match balance {
+        Some(cents) => println!("{name}: {}.{:02}", cents / 100, cents % 100),
+        None => println!("{name}: no such account"),
+    }
+}

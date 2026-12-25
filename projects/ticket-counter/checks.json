@@ -1,0 +1,208 @@
+{
+  "lessons": [
+    "queue-overview",
+    "queue-tickets",
+    "queue-lock",
+    "queue-worker",
+    "queue-threads",
+    "queue-program"
+  ],
+  "checks": [
+    {
+      "name": "counter",
+      "target": "//counter",
+      "expect": "output",
+      "run": "for i in $(seq 100); do bazel-bin/counter/counter; done > out.txt; grep \"^  job\" out.txt | sort -u; grep -c \"^  job\" out.txt",
+      "stdout": "  job 0: 300 seconds\n  job 1: 5400 seconds\n  job 2: 60 seconds\n  job 3: 2700 seconds\n  job 4: 1800 seconds\n  job 5: 720 seconds\n600\n",
+      "changes": []
+    },
+    {
+      "name": "take-tests-with-more",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "invariant_of",
+        "overflow_add"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "if self.next == self.count {",
+          "if self.next > self.count {"
+        ]
+      ]
+    },
+    {
+      "name": "lazy-worker",
+      "target": "//workers",
+      "expect": "proved",
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "    let mut done = Vec::new();\n    let mut turns = 0;\n    while turns < jobs.len() {\n        let Some(ticket) = next_ticket(line) else {\n            return done;\n        };\n        if jobs.len() <= ticket {\n            return done;\n        }\n        let answer = seconds(jobs[ticket]);\n        done.push((ticket, answer));\n        turns += 1;\n    }\n    done\n",
+          "    Vec::new()\n"
+        ],
+        [
+          "workers/proofs/Lib.antt",
+          "pub work-loop-turns-init {𝓁} : needs.work-loop-turns-init-goal {𝓁}\nwork-loop-turns-init known = (omega, rw known.new-done.ensures.value tt)\n\npub work-loop-turns-preserved {𝓁} : needs.work-loop-turns-preserved-goal {𝓁}\nwork-loop-turns-preserved known =\n    let it = known.loop-turns in\n    (omega,\n      rw known.push.ensures.value\n        (one_more _ _ _ _ it.invariant.1 (_, known.element-jobs.is, known.seconds-answer.ensures.value)))\n\n",
+          ""
+        ],
+        [
+          "workers/proofs/Invariants.antt",
+          "abbrev pub work {𝓁} : work-given {𝓁, _}\nwork = record {\n  loop-turns = λ now.\n      (now.turns ≤ length now.jobs.now)\n      × AreRight now.jobs.now now.done;\n  loop-turns-measure = λ now. length now.jobs.now - now.turns;\n}\n\n",
+          ""
+        ],
+        [
+          "workers/proofs/Invariants.antt",
+          "from Rattle.workers.crate.given use work-given\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "wrong-seconds",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "seconds"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "60 * minutes as u64",
+          "61 * minutes as u64"
+        ]
+      ]
+    },
+    {
+      "name": "wrong-ticket",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "work-loop-turns-preserved"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "done.push((ticket, answer));",
+          "done.push((turns, answer));"
+        ]
+      ]
+    },
+    {
+      "name": "limit-too-low",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "run"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "total_if { 2 < this-call.lock_limit }",
+          "total_if { 1 < this-call.lock_limit }"
+        ]
+      ]
+    },
+    {
+      "name": "level-5-limit-7",
+      "target": "//workers",
+      "expect": "proved",
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "total_if { 2 < this-call.lock_limit }",
+          "total_if { 7 < this-call.lock_limit }"
+        ],
+        [
+          "workers/proofs/Invariants.antt",
+          "some 0",
+          "some 5"
+        ]
+      ]
+    },
+    {
+      "name": "level-5-limit-6",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "run"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "total_if { 2 < this-call.lock_limit }",
+          "total_if { 6 < this-call.lock_limit }"
+        ],
+        [
+          "workers/proofs/Invariants.antt",
+          "some 0",
+          "some 5"
+        ]
+      ]
+    },
+    {
+      "name": "prints-while-it-works",
+      "target": "//workers",
+      "expect": "refused",
+      "message": [
+        "work"
+      ],
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "        turns += 1;\n",
+          "        println!(\"{ticket}\");\n        turns += 1;\n"
+        ],
+        [
+          "workers/src/lib.rt",
+          "fn work(",
+          "#[unconfined]\nfn work("
+        ],
+        [
+          "workers/src/lib.rt",
+          "/// Two workers share",
+          "#[unconfined]\n/// Two workers share"
+        ]
+      ]
+    },
+    {
+      "name": "task-left",
+      "target": "//workers",
+      "expect": "proved",
+      "changes": [
+        [
+          "workers/src/lib.rt",
+          "impl Tickets {\n",
+          "impl Tickets {\n    #[total]\n    fn left(&self) -> usize\n        ensures { result ≡ self.now.count - self.now.next }\n    {\n        self.count - self.next\n    }\n\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-both-right",
+      "target": "//workers",
+      "expect": "proved",
+      "changes": [
+        [
+          "workers/proofs/Answers.antt",
+          null,
+          "\npub both_right :\n    (jobs : List ℕ) (first second : List (ℕ × ℕ))\n    → AreRight jobs first\n    → AreRight jobs second\n    → AreRight jobs (first ++ second)\nboth_right _ [] _ _ right = right\nboth_right jobs (_ ∷ rest) second before right =\n    (before.0, both_right jobs rest second before.1 right)\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-total-main",
+      "target": "//counter",
+      "expect": "output",
+      "run": "bazel-bin/counter/counter; echo $?",
+      "stdout": "0\n",
+      "changes": [
+        [
+          "counter/src/main.rt",
+          "#[unconfined]\nfn main() {\n    let jobs = [5, 90, 1, 45, 30, 12];\n    let (first, second) = run(&jobs);\n    show(\"first\", &first);\n    show(\"second\", &second);\n}\n\n#[unconfined]\nfn show(name: &str, answers: &[(usize, u64)]) {\n    println!(\"{name} worker: {} jobs\", answers.len());\n    for answer in answers {\n        println!(\"  job {}: {} seconds\", answer.0, answer.1);\n    }\n}",
+          "#[total]\nfn main() -> u8 {\n    let (first, second) = run(&[5, 90, 1]);\n    if first.len() == 0 && second.len() == 0 { 1 } else { 0 }\n}"
+        ]
+      ]
+    }
+  ]
+}

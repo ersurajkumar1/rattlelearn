@@ -1,0 +1,207 @@
+{
+  "lessons": [
+    "ledger-overview",
+    "ledger-rule",
+    "ledger-deposits",
+    "ledger-transfer",
+    "ledger-proof",
+    "ledger-program"
+  ],
+  "checks": [
+    {
+      "name": "bank",
+      "target": "//bank",
+      "expect": "output",
+      "run": "bazel-bin/bank/bank",
+      "stdout": "deposit: done\ntransfer: done\ntransfer: not enough money\ntransfer: no such account\nInes: 95.25\nTomas: 25.25\ntotal: 120.50\n",
+      "changes": []
+    },
+    {
+      "name": "deposit-forgets-total",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "invariant_of-self"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        self.total = total;\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "open-with-a-gift",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "invariant_of-self",
+        "opened"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "self.accounts.push(0);",
+          "self.accounts.push(500);"
+        ]
+      ]
+    },
+    {
+      "name": "transfer-no-check",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "refused",
+        "keeps"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        if self.accounts.len() <= to {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n",
+          "        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n"
+        ]
+      ]
+    },
+    {
+      "name": "transfer-from-nowhere",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "paid",
+        "keeps"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        if self.accounts.len() <= to {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n",
+          "        if self.accounts.len() <= to || self.accounts.len() <= from {\n            return Err(Refusal::NoAccount);\n        }\n        let source = self.accounts[from];\n        let target = self.accounts[to];\n        if source < amount {\n            return Err(Refusal::TooLittle);\n        }\n        self.accounts[from] = source - amount;\n        self.accounts[to] = target + amount;\n        Ok(())\n"
+        ]
+      ]
+    },
+    {
+      "name": "transfer-wrong-way",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "paid",
+        "works"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        if self.accounts.len() <= to {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n",
+          "        if self.accounts.len() <= to || self.accounts.len() <= from {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(to, amount)?;\n        self.deposit(from, amount)\n"
+        ]
+      ]
+    },
+    {
+      "name": "transfer-always-no",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "works"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        if self.accounts.len() <= to {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n",
+          "        Err(Refusal::NoAccount)\n"
+        ]
+      ]
+    },
+    {
+      "name": "undo-forgotten",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "refused"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        if self.accounts.len() <= to {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n",
+          "        self.withdraw(from, amount)?;\n        if self.deposit(to, amount).is_err() {\n            return Err(Refusal::NoAccount);\n        }\n        Ok(())\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-honest-reasons",
+      "target": "//ledger",
+      "expect": "proved",
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "    pub fn withdraw(&mut self, account: usize, amount: u64) -> Result<(), Refusal>\n",
+          "    pub fn withdraw(&mut self, account: usize, amount: u64) -> Result<(), Refusal>\n        ensures honest { result ≡ Err types.TooLittle → specs.balance self.old account < amount }\n        ensures missing { result ≡ Err types.NoAccount → length self.old ≤ account }\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-count",
+      "target": "//ledger",
+      "expect": "proved",
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "    /// All the money.\n",
+          "    pub fn count(&self) -> usize\n        ensures { result ≡ length self.now }\n    {\n        self.accounts.len()\n    }\n\n    /// All the money.\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-total-append",
+      "target": "//ledger",
+      "expect": "proved",
+      "changes": [
+        [
+          "ledger/proofs/Money.antt",
+          null,
+          "\npub total-append :\n    (first second : List ℕ) → total (first ++ second) ≡ total first + total second\ntotal-append [] _ = omega\ntotal-append (_ ∷ rest) second = omega (total-append rest second)\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-fee",
+      "target": "//ledger",
+      "expect": "proved",
+      "changes": [
+        [
+          "ledger/specs/Lib.antt",
+          null,
+          "\nabbrev pub moved_with_fee : (from to amount fee : ℕ) → List ℕ → List ℕ\nmoved_with_fee from to amount fee accounts = moved from 0 fee (moved from to amount accounts)\n"
+        ]
+      ]
+    },
+    {
+      "name": "lemma-without-condition",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "total-set"
+      ],
+      "changes": [
+        [
+          "ledger/proofs/Money.antt",
+          "    → account < length accounts\n",
+          ""
+        ],
+        [
+          "ledger/proofs/Money.antt",
+          "total-set [] _ _ inside = absurd omega",
+          "total-set [] _ _ = omega"
+        ],
+        [
+          "ledger/proofs/Money.antt",
+          "total-set (_ ∷ _) zero _ _",
+          "total-set (_ ∷ _) zero _"
+        ],
+        [
+          "ledger/proofs/Money.antt",
+          "new inside = omega (total-set rest account new omega)",
+          "new = omega (total-set rest account new)"
+        ]
+      ]
+    }
+  ]
+}

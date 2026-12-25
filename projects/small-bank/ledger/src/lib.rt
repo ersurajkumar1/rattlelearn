@@ -1,0 +1,124 @@
+//! Keeps balances in whole cents.
+
+#![total]
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Ledger {
+    accounts: Vec<u64>,
+    total: u64,
+    ghost adds_up: { specs.total accounts ≡ total },
+}
+
+impl Model for Ledger {
+    ghost Value = { List ℕ };
+    ghost Ledger = { λ accounts _. accounts };
+}
+
+/// Why the ledger said no. It then changed nothing.
+#[derive(Clone, Copy)]
+pub enum Refusal {
+    NoAccount,
+    TooLittle,
+    TooMuch,
+}
+
+impl Ledger {
+    pub fn new() -> Ledger
+        ensures { result ≡ [] }
+    {
+        Ledger { accounts: Vec::new(), total: 0 }
+    }
+
+    /// The new account's number. It starts with no money.
+    pub fn open(&mut self) -> usize
+        ensures number { result ≡ length self.old }
+        ensures opened { self.new ≡ self.old ++ [ 0 ] }
+    {
+        let account = self.accounts.len();
+        self.accounts.push(0);
+        account
+    }
+
+    pub fn balance(&self, account: usize) -> Option<u64>
+        ensures {
+            elim result [
+              | Some it ↦ (account < length self.now) × (it ≡ specs.balance self.now account)
+              | None ↦ length self.now ≤ account
+            ]
+        }
+    {
+        if account < self.accounts.len() { Some(self.accounts[account]) } else { None }
+    }
+
+    /// All the money.
+    pub fn total(&self) -> u64
+        ensures { result ≡ specs.total self.now }
+    {
+        self.total
+    }
+
+    pub fn deposit(&mut self, account: usize, amount: u64) -> Result<(), Refusal>
+        ensures paid {
+            result ≡ Ok tt
+              → (account < length self.old) × (self.new ≡ specs.deposited account amount self.old)
+                × (specs.total self.new ≡ specs.total self.old + amount)
+        }
+        ensures refused { (why : _) → result ≡ Err why → self.new ≡ self.old }
+        ensures works {
+            account < length self.old → specs.total self.old + amount < 2 ^ 64 → result ≡ Ok tt
+        }
+    {
+        if self.accounts.len() <= account {
+            return Err(Refusal::NoAccount);
+        }
+        let Some(total) = self.total.checked_add(amount) else {
+            return Err(Refusal::TooMuch);
+        };
+        let balance = self.accounts[account];
+        self.accounts[account] = balance + amount;
+        self.total = total;
+        Ok(())
+    }
+
+    pub fn withdraw(&mut self, account: usize, amount: u64) -> Result<(), Refusal>
+        ensures paid {
+            result ≡ Ok tt
+              → (account < length self.old) × (amount ≤ specs.balance self.old account)
+                × (self.new ≡ specs.withdrawn account amount self.old)
+                × (specs.total self.new + amount ≡ specs.total self.old)
+        }
+        ensures refused { (why : _) → result ≡ Err why → self.new ≡ self.old }
+        ensures works {
+            account < length self.old → amount ≤ specs.balance self.old account → result ≡ Ok tt
+        }
+    {
+        if self.accounts.len() <= account {
+            return Err(Refusal::NoAccount);
+        }
+        let balance = self.accounts[account];
+        if balance < amount {
+            return Err(Refusal::TooLittle);
+        }
+        self.accounts[account] = balance - amount;
+        self.total -= amount;
+        Ok(())
+    }
+
+    pub fn transfer(&mut self, from: usize, to: usize, amount: u64) -> Result<(), Refusal>
+        ensures paid {
+            result ≡ Ok tt
+              → specs.CanMove from to amount self.old × (self.new ≡ specs.moved from to amount self.old)
+        }
+        ensures refused { (why : _) → result ≡ Err why → self.new ≡ self.old }
+        ensures works { specs.CanMove from to amount self.old → result ≡ Ok tt }
+        ensures keeps { specs.total self.new ≡ specs.total self.old }
+    {
+        if self.accounts.len() <= to {
+            return Err(Refusal::NoAccount);
+        }
+        self.withdraw(from, amount)?;
+        self.deposit(to, amount)
+    }
+}

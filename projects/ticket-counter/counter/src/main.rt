@@ -1,0 +1,19 @@
+//! Turns minutes into seconds, with two workers.
+
+use workers::run;
+
+#[unconfined]
+fn main() {
+    let jobs = [5, 90, 1, 45, 30, 12];
+    let (first, second) = run(&jobs);
+    show("first", &first);
+    show("second", &second);
+}
+
+#[unconfined]
+fn show(name: &str, answers: &[(usize, u64)]) {
+    println!("{name} worker: {} jobs", answers.len());
+    for answer in answers {
+        println!("  job {}: {} seconds", answer.0, answer.1);
+    }
+}

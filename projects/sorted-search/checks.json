@@ -1,0 +1,208 @@
+{
+  "lessons": [
+    "search-overview",
+    "search-halving",
+    "search-proof",
+    "sort-insertion",
+    "sort-proof",
+    "search-program"
+  ],
+  "checks": [
+    {
+      "name": "lookup",
+      "target": "//lookup",
+      "expect": "output",
+      "run": "bazel-bin/lookup/lookup",
+      "stdout": "[3, 7, 7, 19, 25, 42]\n19 is at index 3\n20 isn't there\n",
+      "changes": []
+    },
+    {
+      "name": "low-is-middle",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "loop-low-smaller"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "low = middle + 1;",
+          "low = middle;"
+        ]
+      ]
+    },
+    {
+      "name": "high-is-one-less",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "loop-low-preserved"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "high = middle;",
+          "high = middle - 1;"
+        ]
+      ]
+    },
+    {
+      "name": "high-starts-too-low",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "loop-low-init"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "let mut high = items.len();",
+          "let mut high = items.len() - 1;"
+        ]
+      ]
+    },
+    {
+      "name": "one-turn-too-many",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "in_bounds-items"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "while low < high {",
+          "while low <= high {"
+        ]
+      ]
+    },
+    {
+      "name": "wrong-half",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "loop-low-preserved"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "if found < wanted {",
+          "if found > wanted {"
+        ]
+      ]
+    },
+    {
+      "name": "old-middle-fits-here",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "        let half = (high - low) / 2;\n        let middle = low + half;\n",
+          "        let middle = (low + high) / 2;\n"
+        ]
+      ]
+    },
+    {
+      "name": "insert-stops-early",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "sorted"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "while place > 0 {",
+          "while place > 1 {"
+        ]
+      ]
+    },
+    {
+      "name": "insert-swaps-equal-items",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "items[before] <= items[place]",
+          "items[before] < items[place]"
+        ]
+      ]
+    },
+    {
+      "name": "insert-copies",
+      "target": "//ordered",
+      "expect": "refused",
+      "message": [
+        "insert"
+      ],
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          "items.swap(before, place);",
+          "items[place] = items[before];"
+        ]
+      ]
+    },
+    {
+      "name": "main-without-sort",
+      "target": "//lookup",
+      "expect": "refused",
+      "message": [
+        "search"
+      ],
+      "changes": [
+        [
+          "lookup/src/main.rt",
+          "    sort(&mut numbers);\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "main-changes-the-list",
+      "target": "//lookup",
+      "expect": "refused",
+      "message": [
+        "search"
+      ],
+      "changes": [
+        [
+          "lookup/src/main.rt",
+          "    sort(&mut numbers);\n",
+          "    sort(&mut numbers);\n    numbers[0] = 50;\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-contains-sorted",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/src/lib.rt",
+          null,
+          "\npub fn contains_sorted(items: &[u32], wanted: u32) -> bool\n    requires sorted { specs.IsSorted items.now }\n    ensures yes { result ≡ true → (i : ℕ) × specs.At items.now i wanted }\n    ensures no { result ≡ false → (i : ℕ) → ¬ specs.At items.now i wanted }\n{\n    match search(items, wanted) {\n        Some(_) => true,\n        None => false,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "task-specs",
+      "target": "//ordered",
+      "expect": "proved",
+      "changes": [
+        [
+          "ordered/specs/Lib.antt",
+          null,
+          "\nabbrev pub IsSortedByNeighbors : List ℕ → Type 0\nIsSortedByNeighbors list =\n    (i x y : ℕ) → At list i x → At list (i + 1) y → x ≤ y\n\nabbrev pub IsFalling : List ℕ → Type 0\nIsFalling list =\n    (i j x y : ℕ) → i < j → At list i x → At list j y → y ≤ x\n"
+        ],
+        [
+          "ordered/specs/Lib.antt",
+          "use ℕ, ◌<◌, ◌≤◌",
+          "use ℕ, ◌+◌, ◌<◌, ◌≤◌"
+        ]
+      ]
+    }
+  ]
+}

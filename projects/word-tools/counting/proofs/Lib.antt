@@ -1,0 +1,19 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+from Prim.Native.Nat use ℕ, ◌+◌
+from Rattle.counting.specs use lines
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use refl, ◌≡◌
+
+pub lines-append : (first second : List ℕ) → lines (first ++ second) ≡ lines first + lines second
+lines-append [] _ = refl
+lines-append (byte ∷ rest) second = grind (lines-append rest second)
+
+two_letters : lines [ 97, 10, 98 ] ≡ 1
+two_letters = refl
+
+no_newline : lines [ 104, 105 ] ≡ 0
+no_newline = refl

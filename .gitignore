@@ -1,3 +1,5 @@
 bazel-*
 .DS_Store
 __pycache__/
+out.txt
+editor.conf

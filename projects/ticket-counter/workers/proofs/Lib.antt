@@ -1,0 +1,29 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Answers
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.workers.crate.needs as needs
+from Rattle.workers.crate.proofs.Answers use one_more
+
+pub work-loop-turns-init {𝓁} : needs.work-loop-turns-init-goal {𝓁}
+work-loop-turns-init known = (omega, rw known.new-done.ensures.value tt)
+
+pub work-loop-turns-preserved {𝓁} : needs.work-loop-turns-preserved-goal {𝓁}
+work-loop-turns-preserved known =
+    let it = known.loop-turns in
+    (omega,
+      rw known.push.ensures.value
+        (one_more _ _ _ _ it.invariant.1 (_, known.element-jobs.is, known.seconds-answer.ensures.value)))
+
+pub run-closure-1-FnOnce-call_once-returns {𝓁} :
+    needs.run-closure-1-FnOnce-call_once-returns-goal {𝓁}
+run-closure-1-FnOnce-call_once-returns known = record { lower = known.work.ensures.value }
+
+pub run-closure-2-FnOnce-call_once-returns {𝓁} :
+    needs.run-closure-2-FnOnce-call_once-returns-goal {𝓁}
+run-closure-2-FnOnce-call_once-returns known = record { lower = known.work.ensures.value }
+
+pub run-returns {𝓁} : needs.run-returns-goal {𝓁}
+run-returns known =
+    let done = known.join-first.ensures.value in (done.0.lower, done.1.lower)

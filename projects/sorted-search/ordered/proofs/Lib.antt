@@ -1,0 +1,77 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Order
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.ordered.crate.proofs.Order use halved, nothing_yet, nowhere
+use Rattle.ordered.crate.needs as needs
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, swap_permutes
+from Rattle.ordered.crate.proofs.Order use moved_down, settled
+from native.List use lengths
+use std.List.Perm
+
+pub search-loop-low-init {𝓁} : needs.search-loop-low-init-goal {𝓁}
+search-loop-low-init known =
+    ((omega, omega), nothing_yet known.args.items.now known.args.wanted _ omega)
+
+pub search-loop-low-preserved {𝓁} : needs.search-loop-low-preserved-goal {𝓁}
+search-loop-low-preserved known =
+    let it = known.loop-low in
+    ((grind, grind),
+      halved known.args.items.now known.args.wanted it.low it.high known.middle.result _ _
+        known.element-items.value known.requires.sorted it.invariant.1 known.element-items.is
+        (λ less. (grind, grind)) (λ more. (grind, grind)) grind)
+
+pub search-returns-clause-miss {𝓁} : needs.search-returns-clause-miss-goal {𝓁}
+search-returns-clause-miss known _ =
+    let it = known.loop-low in
+    nowhere known.args.items.now known.args.wanted it.low it.high it.invariant.1 omega
+
+pub insert-loop-place-init {𝓁} : needs.insert-loop-place-init-goal {𝓁}
+insert-loop-place-init known =
+    (grind,
+      λ i j x y earlier below apart at_i at_j.
+        known.requires.front i j x y earlier (grind only (below, apart)) at_i at_j,
+      Perm.refl _)
+
+pub insert-loop-place-preserved {𝓁} : needs.insert-loop-place-preserved-goal {𝓁}
+insert-loop-place-preserved known =
+    let it = known.loop-place in
+    let before = known.before.result in
+    let (x, y, at_x, at_y, is) = known.swap.ensures.value in
+    (grind lengths,
+      rw is (moved_down it.items known.args.last before it.place x y omega omega at_x at_y grind
+        it.invariant.1),
+      rw is (Perm.trans (swap_permutes it.items before it.place at_x at_y) it.invariant.2))
+
+pub insert-returns-clause-sorted {𝓁} : needs.insert-returns-clause-sorted-goal {𝓁}
+insert-returns-clause-sorted known =
+    let it = known.loop-place in
+    rw known.end-items (settled it.items known.args.last it.place omega it.invariant.1
+      λ before y z next at_y at_z.
+        elim known.after-loop-place.branch [ inl way ↦ grind | inr way ↦ grind ])
+
+pub insert-returns-clause-same {𝓁} : needs.insert-returns-clause-same-goal {𝓁}
+insert-returns-clause-same known = rw known.end-items known.loop-place.invariant.2
+
+pub sort-loop-done-init {𝓁} : needs.sort-loop-done-init-goal {𝓁}
+sort-loop-done-init known =
+    (λ _ _ _ _ _ below _ _. absurd (omega only below), Perm.refl _)
+
+pub sort-insert-requires-clause-front {𝓁} : needs.sort-insert-requires-clause-front-goal {𝓁}
+sort-insert-requires-clause-front known = known.loop-done.invariant.0
+
+pub sort-loop-done-preserved {𝓁} : needs.sort-loop-done-preserved-goal {𝓁}
+sort-loop-done-preserved known =
+    let done = known.insert.ensures in
+    (rw known.done.is done.sorted, Perm.trans done.same known.loop-done.invariant.1)
+
+pub sort-returns-clause-sorted {𝓁} : needs.sort-returns-clause-sorted-goal {𝓁}
+sort-returns-clause-sorted known =
+    let it = known.loop-done in
+    rw known.end-items λ i j x y earlier at_i at_j.
+      it.invariant.0 i j x y earlier
+        (let inside = at_bound it.items j at_j in omega) at_i at_j
+
+pub sort-returns-clause-same {𝓁} : needs.sort-returns-clause-same-goal {𝓁}
+sort-returns-clause-same known = rw known.end-items known.loop-done.invariant.1

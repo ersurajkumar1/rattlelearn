@@ -1,0 +1,19 @@
+from Prim.Native.Nat use ℕ, ◌*◌
+from native.List use get_elem?
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ◌≡◌
+
+pub from Rattle.std.specs use MayLock
+
+-- The answer belongs to this job: it's the job's minutes, in seconds.
+abbrev pub IsRight : (jobs : List ℕ) (ticket answer : ℕ) → Type 0
+IsRight jobs ticket answer =
+    (minutes : ℕ)
+    × (get_elem? jobs ticket ≡ some minutes)
+    × (answer ≡ 60 * minutes)
+
+abbrev pub AreRight : (jobs : List ℕ) → List (ℕ × ℕ) → Type 0
+AreRight _ [] = Unit
+AreRight jobs (it ∷ rest) =
+    IsRight jobs it.0 it.1 × AreRight jobs rest

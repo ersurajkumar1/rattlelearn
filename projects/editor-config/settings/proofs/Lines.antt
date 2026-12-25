@@ -1,0 +1,89 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌^◌, ◌-◌, ◌≤◌
+from Rattle.core.specs.Numbers.Decimal use ParsesNatural
+from Rattle.core.specs.Text.Str.Pattern use IsFirstMatch, StartsWith
+from Rattle.settings.specs use
+    Does, Gives, IsSkipped, font_key, newline, nothing, sets_font, sets_tab, tab_key
+from RattleGenerated.Prelude use None, Ok, Option, Result, Some
+from native.List use drop, drop_left, length, length-append, take, take-append-drop, take_left
+from std.List use List, ◌++◌
+from std.Path use ◌≡◌, ◌∙◌, ap, sym
+
+-- `rest` is what is left of the line after the key.
+abbrev pub IsAfter : (key line rest : List ℕ) → Type 0
+IsAfter key line rest =
+    (len : ℕ) × StartsWith key line (Some len) × (rest ≡ drop len line)
+
+-- If we cut off the key, then the line is the key and the rest.
+pub joined :
+    (key line rest : List ℕ) → IsAfter key line rest → line ≡ key ++ rest
+joined _ line _ (len, (_, begins), is) =
+    cc only (begins, is, take-append-drop len line)
+
+-- If the line is the key and a value, then the rest is that value.
+pub same_rest :
+    (key line rest value : List ℕ)
+    → IsAfter key line rest
+    → line ≡ key ++ value
+    → rest ≡ value
+same_rest key _ _ value (_, (same_length, _), is) whole =
+    cc only (same_length, is, whole, drop_left key value)
+
+-- If the line doesn't start with the key, then it isn't the key and a value.
+pub no_key :
+    (key line : List ℕ) (low high n : ℕ)
+    → StartsWith key line None
+    → ¬ Gives line key low high n
+no_key key _ _ _ _ differs (value, whole, _, _, _) =
+    differs (ap (take (length key)) whole ∙ take_left key value)
+
+pub gives_number :
+    {Error : Type 0}
+    (key line rest : List ℕ) (low high n : ℕ) (read : Result ℕ Error)
+    → IsAfter key line rest
+    → ParsesNatural (2 ^ 32 - 1) rest read
+    → read ≡ Ok n
+    → low ≤ n
+    → n ≤ high
+    → Gives line key low high n
+gives_number key line rest _ _ n _ after parses found above below =
+    (rest, joined key line rest after, ((parses n).0 found).0, above, below)
+
+pub must_read :
+    {Error : Type 0}
+    (key line rest : List ℕ) (low high n : ℕ) (read : Result ℕ Error)
+    → IsAfter key line rest
+    → ParsesNatural (2 ^ 32 - 1) rest read
+    → high ≤ 2 ^ 32 - 1
+    → Gives line key low high n
+    → read ≡ Ok n
+must_read key line rest _ _ n _ after parses fits (value, whole, reads, _, below) =
+    (parses n).1
+      (rw (same_rest key line rest value after whole) reads, omega only (below, fits))
+
+pub no_meaning :
+    (line : List ℕ) (before after : ℕ × ℕ)
+    → ¬ IsSkipped line
+    → ((n : ℕ) → ¬ Gives line font_key 6 72 n)
+    → ((n : ℕ) → ¬ Gives line tab_key 1 16 n)
+    → ¬ Does line before after
+no_meaning _ _ _ not_skipped _ _ (nothing skipped) = not_skipped skipped
+no_meaning _ _ _ _ no_font _ (sets_font n gives) = no_font n gives
+no_meaning _ _ _ _ _ no_tab (sets_tab n gives) = no_tab n gives
+
+-- If the answer is `Some x`, then the promise for `Some` is true of `x`.
+pub of_some :
+    {A : Type 0} (promised : A → Type 0) (otherwise : Type 0) (answer : Option A) (x : A)
+    → elim answer [ Some it ↦ promised it | None ↦ otherwise ]
+    → answer ≡ Some x
+    → promised x
+of_some _ _ _ _ promise is = rw is at promise
+
+pub shorter :
+    (rest line cut after : List ℕ)
+    → IsFirstMatch (StartsWith newline) rest 0 line cut after
+    → length rest ≡ length line + 1 + length after
+shorter _ line cut after (whole, (_, begins), _) =
+    let is : cut ≡ newline = sym (take_left cut after) ∙ begins in
+    omega only
+      (ap length whole, length-append line (cut ++ after), length-append cut after,
+        ap length is)

@@ -1,0 +1,24 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.ledger.specs use total
+from native.List use get_or, length, set
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ◌≡◌
+
+pub total-set :
+    (accounts : List ℕ) (account new : ℕ)
+    → account < length accounts
+    → total (set accounts account new) + get_or accounts account 0 ≡ total accounts + new
+total-set [] _ _ inside = absurd omega
+total-set (_ ∷ _) zero _ _ = omega
+total-set (_ ∷ rest) (suc account) new inside = omega (total-set rest account new omega)
+
+pub balance-below-total :
+    (accounts : List ℕ) (account : ℕ) → get_or accounts account 0 ≤ total accounts
+balance-below-total [] _ = omega
+balance-below-total (_ ∷ _) zero = omega
+balance-below-total (_ ∷ rest) (suc account) = omega (balance-below-total rest account)
+
+pub total-push :
+    (accounts : List ℕ) (new : ℕ) → total (accounts ++ [ new ]) ≡ total accounts + new
+total-push [] _ = omega
+total-push (_ ∷ rest) new = omega (total-push rest new)

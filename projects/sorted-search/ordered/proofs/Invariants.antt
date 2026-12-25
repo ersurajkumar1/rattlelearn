@@ -1,0 +1,35 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattle.ordered.crate.given use search-given
+from Rattle.ordered.crate.proofs.Order use IsNarrowed
+from native.List use length
+from Rattle.ordered.crate.given use insert-given, sort-given
+from Rattle.ordered.crate.proofs.Order use IsSortedBut
+from Rattle.ordered.specs use IsSortedTo, SameItems
+from std.Path use ◌≡◌
+
+abbrev pub search {𝓁} : search-given {𝓁, _}
+search = record {
+  loop-low = λ now.
+      (now.low ≤ now.high × now.high ≤ length now.items.now)
+      × IsNarrowed now.items.now now.wanted now.low now.high;
+  loop-low-measure = λ now. now.high - now.low;
+}
+
+abbrev pub insert {𝓁} : insert-given {𝓁, _}
+insert = record {
+  loop-place = λ now.
+      (now.place ≤ now.last × (length now.items.old ≡ length now.args.items.old))
+      × IsSortedBut now.place now.last now.items.old
+      × SameItems now.items.old now.args.items.old;
+  loop-place-measure = λ now. now.place;
+}
+
+abbrev pub sort {𝓁} : sort-given {𝓁, _}
+sort = record {
+  loop-done = λ now.
+      IsSortedTo now.done now.items.old × SameItems now.items.old now.args.items.old;
+  loop-done-measure = λ now. length now.items - now.done;
+}

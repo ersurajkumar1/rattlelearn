@@ -3,6 +3,7 @@ name: Check the lessons' code
 on:
   push:
     branches: [main]
+    paths: [cases/**, run.py, .github/workflows/check.yml]
   workflow_dispatch:
 
 permissions:

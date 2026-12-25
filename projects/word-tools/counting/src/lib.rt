@@ -1,0 +1,47 @@
+/// The number of newlines.
+#[total]
+pub fn count_lines(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.lines bytes.now }
+{
+    let mut count = 0;
+    for &byte in bytes {
+        if byte == b'\n' {
+            count += 1;
+        }
+    }
+    count
+}
+
+/// What was counted so far.
+#[derive(Clone, Copy)]
+pub struct Tally {
+    pub lines: u64,
+    pub bytes: u64,
+}
+
+impl Tally {
+    #[total]
+    pub fn empty() -> Tally
+        ensures { (result.lines ≡ 0) × (result.bytes ≡ 0) }
+    {
+        Tally { lines: 0, bytes: 0 }
+    }
+}
+
+impl Tally {
+    #[total]
+    pub fn add(self, block: &[u8]) -> Option<Tally>
+        ensures {
+            elim result [
+              | Some it ↦ (it.lines ≡ self.lines + specs.lines block.now)
+                  × (it.bytes ≡ self.bytes + length block.now)
+              | None ↦ (2 ^ 64 ≤ self.lines + specs.lines block.now)
+                  ⊎ (2 ^ 64 ≤ self.bytes + length block.now)
+            ]
+        }
+    {
+        let lines = self.lines.checked_add(count_lines(block) as u64)?;
+        let bytes = self.bytes.checked_add(block.len() as u64)?;
+        Some(Tally { lines, bytes })
+    }
+}

@@ -1,0 +1,9 @@
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List, [], ◌∷◌
+
+-- The number of newlines. A newline is the byte 10.
+abbrev pub lines : List ℕ → ℕ
+lines [] = 0
+lines (byte ∷ rest) = cond (eqb byte 10) 1 0 + lines rest

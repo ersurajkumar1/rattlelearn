@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌+◌, ◌≤◌
+from Rattle.counting.crate.given use count_lines-given
+from Rattle.counting.specs use lines
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub count_lines {𝓁} : count_lines-given {𝓁, _}
+count_lines = record {
+  loop-byte = λ now. (now.count + lines now.byte-iterator ≡ lines now.bytes.now)
+      × (now.count + length now.byte-iterator ≤ length now.bytes.now);
+}

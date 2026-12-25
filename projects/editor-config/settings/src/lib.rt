@@ -1,0 +1,76 @@
+//! Reads settings, one on each line.
+
+#![total]
+
+/// The font size, and then the tab width.
+pub type Settings = (u32, u32);
+
+fn value_of(line: &str, key: &str, low: u32, high: u32) -> Option<u32>
+    ensures {
+        elim result [
+          | Some n ↦ specs.Gives line.now key.now low high n
+          | None ↦ (n : ℕ) → ¬ specs.Gives line.now key.now low high n
+        ]
+    }
+{
+    let value = line.strip_prefix(key)?;
+    let read = value.parse::<u32>();
+    let number = read.ok()?;
+    if number < low {
+        return None;
+    }
+    if number > high {
+        return None;
+    }
+    Some(number)
+}
+
+fn read_line(line: &str, settings: Settings) -> Option<Settings>
+    ensures {
+        elim result [
+          | Some after ↦ specs.Does line.now settings after
+          | None ↦ (after : ℕ × ℕ) → ¬ specs.Does line.now settings after
+        ]
+    }
+{
+    if line.len() == 0 {
+        return Some(settings);
+    }
+    if line.starts_with("#") {
+        return Some(settings);
+    }
+    let size = value_of(line, "font=", 6, 72);
+    if let Some(n) = size {
+        return Some((n, settings.1));
+    }
+    let width = value_of(line, "tab=", 1, 16);
+    if let Some(n) = width {
+        return Some((settings.0, n));
+    }
+    None
+}
+
+pub fn parse(text: &str) -> Result<Settings, usize>
+    ensures {
+        elim result [
+          | Ok after ↦ specs.Says text.now after
+          | Err line ↦ specs.IsBad text.now line
+        ]
+    }
+{
+    let mut rest = text;
+    let mut settings = (14, 4);
+    let mut done = 0;
+    while let Some((line, after)) = rest.split_once("\n") {
+        let Some(next) = read_line(line, settings) else {
+            return Err(done);
+        };
+        settings = next;
+        rest = after;
+        done += 1;
+    }
+    let Some(last) = read_line(rest, settings) else {
+        return Err(done);
+    };
+    Ok(last)
+}

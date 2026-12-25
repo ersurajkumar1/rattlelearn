@@ -1,0 +1,8 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Money
+
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.ledger.crate.proofs.Money use balance-below-total, total-push, total-set
+
+pub ruleset default_tactic = (with_elements, total-set, balance-below-total, total-push)

@@ -1,0 +1,172 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.ordered.specs use At, IsSorted
+from native.List use length
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ◌≡◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from Prim.Native.Nat use ◌-◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_set, has_some, same_or_not
+from Rattle.ordered.specs use IsSortedTo
+from native.List use set
+from std.Logic use ◌≢◌
+from std.Path use subst
+
+abbrev pub IsNarrowed : (items : List ℕ) (wanted low high : ℕ) → Type 0
+IsNarrowed items wanted low high =
+    ((j x : ℕ) → j < low → At items j x → x < wanted)
+    × ((j x : ℕ) → high ≤ j → At items j x → wanted < x)
+
+pub all_less :
+    (items : List ℕ) (wanted middle found : ℕ)
+    → IsSorted items
+    → At items middle found
+    → found < wanted
+    → (j x : ℕ) → j ≤ middle → At items j x → x < wanted
+all_less items _ middle found sorted here less j x early there =
+    let cases : (j < middle) ⊎ (j ≡ middle) = omega only early in
+    elim cases [
+      | inl before ↦ omega only (sorted j middle x found before there here, less)
+      | inr same ↦
+          let equal : x ≡ found = cc only (same, there, here) in
+          omega only (equal, less)
+    ]
+
+pub all_more :
+    (items : List ℕ) (wanted middle found : ℕ)
+    → IsSorted items
+    → At items middle found
+    → wanted < found
+    → (j x : ℕ) → middle ≤ j → At items j x → wanted < x
+all_more items _ middle found sorted here more j x late there =
+    let cases : (middle < j) ⊎ (middle ≡ j) = omega only late in
+    elim cases [
+      | inl after ↦ omega only (sorted middle j found x after here there, more)
+      | inr same ↦
+          let equal : found ≡ x = cc only (same, there, here) in
+          omega only (equal, more)
+    ]
+
+pub halved :
+    (items : List ℕ) (wanted low high middle next_low next_high found : ℕ)
+    → IsSorted items
+    → IsNarrowed items wanted low high
+    → At items middle found
+    → (found < wanted → (next_low ≡ middle + 1) × (next_high ≡ high))
+    → (wanted < found → (next_low ≡ low) × (next_high ≡ middle))
+    → (found < wanted) ⊎ (wanted < found)
+    → IsNarrowed items wanted next_low next_high
+halved items wanted _ _ middle _ _ found sorted (left, right) here up down ways = elim ways [
+  | inl less ↦
+      let moved = up less in
+      (λ j x early. all_less items wanted middle found sorted here less j x
+          (omega only (early, moved.0)),
+        λ j x late. right j x (omega only (late, moved.1)))
+  | inr more ↦
+      let moved = down more in
+      (λ j x early. left j x (omega only (early, moved.0)),
+        λ j x late. all_more items wanted middle found sorted here more j x
+          (omega only (late, moved.1)))
+]
+
+pub nothing_yet :
+    (items : List ℕ) (wanted high : ℕ) → length items ≤ high → IsNarrowed items wanted 0 high
+nothing_yet items _ _ whole =
+    (λ _ _ early _. absurd (omega only early),
+      λ j _ late there. absurd (omega only (whole, late, at_bound items j there)))
+
+pub nowhere :
+    (items : List ℕ) (wanted low high : ℕ)
+    → IsNarrowed items wanted low high
+    → high ≤ low
+    → (i : ℕ) → ¬ At items i wanted
+nowhere _ wanted low high (left, right) empty i there =
+    let cases : (i < low) ⊎ (high ≤ i) = omega only empty in
+    elim cases [
+      | inl before ↦ omega only (left i wanted before there)
+      | inr after ↦ omega only (right i wanted after there)
+    ]
+
+abbrev pub IsSortedBut : (place last : ℕ) → List ℕ → Type 0
+IsSortedBut place last items =
+    (i j x y : ℕ)
+    → i < j → j ≤ last → j ≢ place → At items i x → At items j y → x ≤ y
+
+pub after_swap :
+    (items : List ℕ) (before place x y k v : ℕ)
+    → At (set (set items before y) place x) k v
+    → ((k ≡ place) × (v ≡ x))
+      ⊎ ((k ≡ before) × (v ≡ y))
+      ⊎ ((k ≢ place) × (k ≢ before) × At items k v)
+after_swap items before place x y k v there = elim (at_set (set items before y) place k x there) [
+  | inl same ↦ inl same
+  | inr other ↦ elim (at_set items before k y other.1) [
+      | inl same ↦ inr (inl same)
+      | inr old ↦ inr (inr (other.0, old.0, old.1))
+    ]
+]
+
+pub moved_down :
+    (items : List ℕ) (last before place x y : ℕ)
+    → place ≡ before + 1
+    → place ≤ last
+    → At items before x
+    → At items place y
+    → y ≤ x
+    → IsSortedBut place last items
+    → IsSortedBut before last (set (set items before y) place x)
+moved_down items last before place x y next within at_x at_y less gap i j a b earlier below apart at_i at_j =
+    elim (after_swap items before place x y j b at_j) [
+      | inl late ↦ elim (after_swap items before place x y i a at_i) [
+          | inl same ↦ absurd (omega only (same.0, late.0, earlier))
+          | inr rest ↦ elim rest [
+              | inl low ↦ omega only (low.1, late.1, less)
+              | inr far ↦
+                  let left : i < before = grind only (far.1, late.0, earlier, next) in
+                  let order : a ≤ x =
+                    gap i before a x left (omega only (next, within)) (λ e. omega only (e, next))
+                      far.2 at_x in
+                  omega only (order, late.1)
+            ]
+        ]
+      | inr others ↦ elim others [
+          | inl low ↦ absurd (apart low.0)
+          | inr still ↦ elim (after_swap items before place x y i a at_i) [
+              | inl moved ↦
+                  let order : x ≤ b =
+                    gap before j x b (omega only (moved.0, earlier, next)) below still.0 at_x still.2 in
+                  omega only (order, moved.1)
+              | inr rest ↦ elim rest [
+                  | inl low ↦
+                      let right : place < j = grind only (low.0, still.0, earlier, next) in
+                      let order : y ≤ b = gap place j y b right below still.0 at_y still.2 in
+                      omega only (order, low.1)
+                  | inr far ↦ gap i j a b earlier below still.0 far.2 still.2
+                ]
+            ]
+        ]
+    ]
+
+pub settled :
+    (items : List ℕ) (last place : ℕ)
+    → last < length items
+    → IsSortedBut place last items
+    → ((before y z : ℕ) → place ≡ before + 1 → At items before y → At items place z → y ≤ z)
+    → IsSortedTo (last + 1) items
+settled items last place inside gap beside i j a b earlier below at_i at_j = elim (same_or_not j place) [
+  | inr apart ↦ gap i j a b earlier (omega only below) apart at_i at_j
+  | inl here ↦
+      let (w, at_w) = has_some items (j - 1) (omega only (earlier, below, inside)) in
+      let near : w ≤ b =
+        beside (j - 1) w b (omega only (here, earlier)) at_w (subst (λ k. At items k b) here at_j) in
+      elim (same_or_not i (j - 1)) [
+        | inl same ↦
+            let equal : a ≡ w = cc only (same, at_i, at_w) in
+            omega only (equal, near)
+        | inr far ↦
+            let left : i < j - 1 = grind only (far, earlier) in
+            let order : a ≤ w =
+              gap i (j - 1) a w left (omega only below) (λ e. omega only (e, here, earlier)) at_i at_w in
+            omega only (order, near)
+      ]
+]

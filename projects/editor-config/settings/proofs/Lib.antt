@@ -1,0 +1,121 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub mod Lines
+
+from RattleGenerated.Prelude use None, true
+from Rattle.settings.crate.proofs.Lines use
+    gives_number, must_read, no_key, no_meaning, of_some, shorter
+from Rattle.settings.specs use
+    Does, Gives, font_key, nothing, nothing_read, one_more, sets_font, sets_tab, tab_key
+from std.Logic use inl, inr
+from std.Path use refl, ◌≡◌
+from Rattle.core.specs.Lemmas.Auto use auto
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.settings.crate.needs as needs
+
+pub value_of-returns-in_err-value {𝓁} : needs.value_of-returns-in_err-value-goal {𝓁}
+value_of-returns-in_err-value known n =
+    no_key _ _ _ _ n (rw known.in_err-value.is at known.strip_prefix-value.ensures.value)
+
+pub value_of-returns-in_err-number {𝓁} : needs.value_of-returns-in_err-number-goal {𝓁}
+value_of-returns-in_err-number known n gives =
+    let after = rw known.in_ok-value.is at known.strip_prefix-value.ensures.value in
+    let must = must_read _ _ _ _ _ n _ after known.parse-read.ensures.value
+      (omega only known.ranges.high) gives in
+    grind must
+
+pub value_of-returns-then-number-low {𝓁} : needs.value_of-returns-then-number-low-goal {𝓁}
+value_of-returns-then-number-low known n gives =
+    let after = rw known.in_ok-value.is at known.strip_prefix-value.ensures.value in
+    let must = must_read _ _ _ _ _ n _ after known.parse-read.ensures.value
+      (omega only known.ranges.high) gives in
+    grind (must, gives.3)
+
+pub value_of-returns-then-number-high {𝓁} : needs.value_of-returns-then-number-high-goal {𝓁}
+value_of-returns-then-number-high known n gives =
+    let after = rw known.in_ok-value.is at known.strip_prefix-value.ensures.value in
+    let must = must_read _ _ _ _ _ n _ after known.parse-read.ensures.value
+      (omega only known.ranges.high) gives in
+    grind (must, gives.4)
+
+pub value_of-returns {𝓁} : needs.value_of-returns-goal {𝓁}
+value_of-returns known =
+    let after = rw known.in_ok-value.is at known.strip_prefix-value.ensures.value in
+    gives_number _ _ _ _ _ _ _ after known.parse-read.ensures.value grind omega omega
+
+pub read_line-returns-then-len-eq0 {𝓁} : needs.read_line-returns-then-len-eq0-goal {𝓁}
+read_line-returns-then-len-eq0 known = nothing (inl omega)
+
+pub read_line-returns-then-starts_with {𝓁} : needs.read_line-returns-then-starts_with-goal {𝓁}
+read_line-returns-then-starts_with known =
+    let is : known.starts_with.result ≡ true = grind in
+    let (_, (same_length, begins)) = rw is at known.starts_with.ensures.value in
+    nothing (inr (rw same_length at begins))
+
+pub read_line-returns-in-Some {𝓁} : needs.read_line-returns-in-Some-goal {𝓁}
+read_line-returns-in-Some known =
+    let gives = Gives known.args.line.now font_key 6 72 in
+    sets_font _ (of_some gives _ _ _ known.value_of-size.ensures.value grind)
+
+pub read_line-returns-in-Some-2 {𝓁} : needs.read_line-returns-in-Some-2-goal {𝓁}
+read_line-returns-in-Some-2 known =
+    let gives = Gives known.args.line.now tab_key 1 16 in
+    sets_tab _ (of_some gives _ _ _ known.value_of-width.ensures.value grind)
+
+pub read_line-returns {𝓁} : needs.read_line-returns-goal {𝓁}
+read_line-returns known after =
+    let no_size : known.value_of-size.result ≡ None = grind in
+    let no_width : known.value_of-width.result ≡ None = grind in
+    no_meaning _ _ after
+      (λ skipped. elim skipped [ inl empty ↦ grind empty | inr begins ↦ grind begins ])
+      (rw no_size at known.value_of-size.ensures.value)
+      (rw no_width at known.value_of-width.ensures.value)
+
+pub parse-loop-rest-init {𝓁} : needs.parse-loop-rest-init-goal {𝓁}
+parse-loop-rest-init known = (omega, nothing_read)
+
+pub parse-loop-rest-preserved {𝓁} : needs.parse-loop-rest-preserved-goal {𝓁}
+parse-loop-rest-preserved known =
+    let it = known.loop-rest in
+    let (cut, first) = rw known.in-Some.is at known.split_once.ensures.value in
+    let does = of_some (Does _ it.settings) _ _ _ known.read_line-next.ensures.value grind in
+    (omega (it.invariant.0, shorter _ _ cut _ first),
+      one_more it.done it.rest.now _ cut _ it.settings _
+        it.invariant.1
+        first
+        does)
+
+pub parse-loop-rest-smaller {𝓁} : needs.parse-loop-rest-smaller-goal {𝓁}
+parse-loop-rest-smaller known =
+    let (cut, first) = rw known.in-Some.is at known.split_once.ensures.value in
+    omega (shorter _ _ cut _ first)
+
+pub parse-overflow_add-done {𝓁} : needs.parse-overflow_add-done-goal {𝓁}
+parse-overflow_add-done known =
+    let (cut, first) = rw known.in-Some.is at known.split_once.ensures.value in
+    grind (auto, known.loop-rest.invariant.0, shorter _ _ cut _ first)
+
+pub parse-returns-else-read_line {𝓁} : needs.parse-returns-else-read_line-goal {𝓁}
+parse-returns-else-read_line known =
+    let it = known.loop-rest in
+    let (cut, first) = rw known.in-Some.is at known.split_once.ensures.value in
+    let is : known.read_line-next.result ≡ None = grind in
+    (it.rest.now, _, it.settings, it.invariant.1, inl (cut, _, first),
+      rw is at known.read_line-next.ensures.value)
+
+pub parse-returns-else-read_line-2 {𝓁} : needs.parse-returns-else-read_line-2-goal {𝓁}
+parse-returns-else-read_line-2 known =
+    let it = known.loop-rest in
+    let none : known.split_once.result ≡ None = grind in
+    let last = rw none at known.split_once.ensures.value in
+    let is : known.read_line-last.result ≡ None = grind in
+    (it.rest.now, _, it.settings, it.invariant.1, inr (refl, last),
+      rw is at known.read_line-last.ensures.value)
+
+pub parse-returns {𝓁} : needs.parse-returns-goal {𝓁}
+parse-returns known =
+    let it = known.loop-rest in
+    let none : known.split_once.result ≡ None = grind in
+    let last = rw none at known.split_once.ensures.value in
+    (it.done, it.rest.now, it.settings, it.invariant.1, last,
+      of_some (Does it.rest.now it.settings) _ _ _ known.read_line-last.ensures.value grind)

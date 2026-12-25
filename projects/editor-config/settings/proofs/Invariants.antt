@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌+◌, ◌≤◌
+from Rattle.settings.crate.given use parse-given
+from Rattle.settings.specs use Past
+from native.List use length
+
+abbrev pub parse {𝓁} : parse-given {𝓁, _}
+parse = record {
+  loop-rest = λ now.
+      (now.done + length now.rest.now ≤ length now.text.now)
+      × Past now.text.now now.done now.rest.now now.settings;
+  loop-rest-measure = λ now. length now.rest;
+}

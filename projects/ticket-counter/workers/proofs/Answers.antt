@@ -1,0 +1,13 @@
+from Prim.Native.Nat use ℕ
+from Rattle.workers.specs use AreRight, IsRight
+from std.List use List, [], ◌++◌, ◌∷◌
+
+-- If all answers are right, and one more is right, then the longer list is right.
+pub one_more :
+    (jobs : List ℕ) (done : List (ℕ × ℕ)) (ticket answer : ℕ)
+    → AreRight jobs done
+    → IsRight jobs ticket answer
+    → AreRight jobs (done ++ [ (ticket, answer) ])
+one_more _ [] _ _ _ right = (right, tt)
+one_more jobs (_ ∷ rest) ticket answer before right =
+    (before.0, one_more jobs rest ticket answer before.1 right)

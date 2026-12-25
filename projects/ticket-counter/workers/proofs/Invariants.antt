@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattle.workers.crate.given use work-given
+from Rattle.workers.specs use AreRight
+from native.List use length
+from Rattle.workers.crate.given use run-given
+from std.Option use some
+
+abbrev pub work {𝓁} : work-given {𝓁, _}
+work = record {
+  loop-turns = λ now.
+      (now.turns ≤ length now.jobs.now)
+      × AreRight now.jobs.now now.done;
+  loop-turns-measure = λ now. length now.jobs.now - now.turns;
+}
+
+abbrev pub run {𝓁} : run-given {𝓁}
+run = record { with_level-line-ghosts = record { level = some 0 } }

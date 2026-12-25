@@ -1,0 +1,91 @@
+use std::sync::{Leveled, Mutex};
+use std::thread;
+
+/// Hands out the numbers from 0 up to `count`, without `count` itself.
+struct Tickets {
+    next: usize,
+    count: usize,
+    ghost in_range: { next ≤ count },
+}
+
+impl Tickets {
+    #[total]
+    fn take(&mut self) -> Option<usize>
+        ensures {
+            elim result [
+              Some ticket ↦
+                (ticket ≡ self.old.next)
+                × (self.new.next ≡ ticket + 1)
+                × (self.new.count ≡ self.old.count)
+            | None ↦ (self.old.next ≡ self.old.count) × (self.new ≡ self.old)
+            ]
+        }
+    {
+        if self.next == self.count {
+            return None;
+        }
+        let ticket = self.next;
+        self.next += 1;
+        Some(ticket)
+    }
+}
+
+fn next_ticket(line: &Mutex<Tickets, Leveled>) -> Option<usize>
+    total_if { specs.MayLock line.now this-call.lock_limit }
+    panics_only_if { ⊥ }
+{
+    let mut guard = line.lock();
+    let ticket = guard.take();
+    guard.unlock();
+    ticket
+}
+
+#[total]
+fn seconds(minutes: u32) -> u64
+    ensures { result ≡ 60 * minutes }
+{
+    60 * minutes as u64
+}
+
+fn work(line: &Mutex<Tickets, Leveled>, jobs: &[u32]) -> Vec<(usize, u64)>
+    ensures { specs.AreRight jobs.now result }
+    total_if { specs.MayLock line.now this-call.lock_limit }
+    panics_only_if { ⊥ }
+{
+    let mut done = Vec::new();
+    let mut turns = 0;
+    while turns < jobs.len() {
+        let Some(ticket) = next_ticket(line) else {
+            return done;
+        };
+        if jobs.len() <= ticket {
+            return done;
+        }
+        let answer = seconds(jobs[ticket]);
+        done.push((ticket, answer));
+        turns += 1;
+    }
+    done
+}
+
+/// Two workers share the jobs. Each gives back its own answers, with their tickets.
+pub fn run(jobs: &[u32]) -> (Vec<(usize, u64)>, Vec<(usize, u64)>)
+    ensures {
+        specs.AreRight jobs.now result.0 × specs.AreRight jobs.now result.1
+    }
+    total_if { 2 < this-call.lock_limit }
+    panics_only_if { ⊥ }
+{
+    let line = Mutex::with_level(Tickets { next: 0, count: jobs.len() });
+    let (first, second) = thread::join(
+        ||
+            ensures { specs.AreRight jobs.now result }
+            total_if { specs.MayLock line.now this-call.lock_limit }
+        { work(&line, jobs) },
+        ||
+            ensures { specs.AreRight jobs.now result }
+            total_if { specs.MayLock line.now this-call.lock_limit }
+        { work(&line, jobs) },
+    );
+    (first, second)
+}

@@ -1,0 +1,84 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from Rattle.core.specs.Numbers.Decimal use ReadsAs
+from Rattle.core.specs.Text.Str.Pattern use IsFirstMatch, NoneStarts, StartsWith
+from native.List use length, take
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- "font="
+abbrev pub font_key : List ℕ
+font_key = [ 102, 111, 110, 116, 61 ]
+
+-- "tab="
+abbrev pub tab_key : List ℕ
+tab_key = [ 116, 97, 98, 61 ]
+
+-- The font size and the tab width, if the file doesn't set them.
+abbrev pub defaults : ℕ × ℕ
+defaults = (14, 4)
+
+-- The line is the key and a number from `low` to `high`.
+abbrev pub Gives : (line key : List ℕ) (low high n : ℕ) → Type 0
+Gives line key low high n =
+    (value : List ℕ)
+    × (line ≡ key ++ value)
+    × ReadsAs value n
+    × low ≤ n
+    × n ≤ high
+
+-- It's empty, or it starts with a `#`.
+abbrev pub IsSkipped : List ℕ → Type 0
+IsSkipped line = (length line ≡ 0) ⊎ (take 1 line ≡ [ 35 ])
+
+-- This line turns the settings `before` into those after it.
+pub data Does (line : List ℕ) (before : ℕ × ℕ) : (after : ℕ × ℕ) → Type 0 where
+  nothing : IsSkipped line → Does line before before
+  sets_font : (n : ℕ) → Gives line font_key 6 72 n → Does line before (n, before.1)
+  sets_tab : (n : ℕ) → Gives line tab_key 1 16 n → Does line before (before.0, n)
+
+-- A new line.
+abbrev pub newline : List ℕ
+newline = [ 10 ]
+
+-- After `done` good lines of the text, `rest` is left, and the settings are `now`.
+pub data Past (text : List ℕ)
+    : (done : ℕ) (rest : List ℕ) (now : ℕ × ℕ) → Type 0 where
+  nothing_read : Past text 0 text defaults
+  one_more :
+      (done : ℕ) (rest line cut after : List ℕ) (now next : ℕ × ℕ)
+      → Past text done rest now
+      → IsFirstMatch (StartsWith newline) rest 0 line cut after
+      → Does line now next
+      → Past text (done + 1) after next
+
+-- There is no new line in it.
+abbrev pub IsLast : List ℕ → Type 0
+IsLast rest = NoneStarts (StartsWith newline) rest 0 (length rest + 1)
+
+-- All lines are good, and these are the settings after the last one.
+abbrev pub Says : (text : List ℕ) (after : ℕ × ℕ) → Type 0
+Says text after =
+    (done : ℕ)
+    × (rest : List ℕ)
+    × (now : ℕ × ℕ)
+    × Past text done rest now
+    × IsLast rest
+    × Does rest now after
+
+-- The next line of a text.
+abbrev pub IsNext : (rest line : List ℕ) → Type 0
+IsNext rest line =
+    ((cut : List ℕ) × (after : List ℕ)
+      × IsFirstMatch (StartsWith newline) rest 0 line cut after)
+    ⊎ ((line ≡ rest) × IsLast rest)
+
+-- The lines before this one are good, and this one means nothing.
+abbrev pub IsBad : (text : List ℕ) (done : ℕ) → Type 0
+IsBad text done =
+    (rest : List ℕ)
+    × (line : List ℕ)
+    × (now : ℕ × ℕ)
+    × Past text done rest now
+    × IsNext rest line
+    × ((after : ℕ × ℕ) → ¬ Does line now after)

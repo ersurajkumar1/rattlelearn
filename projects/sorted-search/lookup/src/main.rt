@@ -1,0 +1,20 @@
+//! Sorts some numbers, and looks for two of them.
+
+use ordered::{search, sort};
+
+#[unconfined]
+fn main() {
+    let mut numbers = [42, 7, 19, 3, 25, 7];
+    sort(&mut numbers);
+    println!("{:?}", numbers);
+    report(19, search(&numbers, 19));
+    report(20, search(&numbers, 20));
+}
+
+#[unconfined]
+fn report(wanted: u32, place: Option<usize>) {
+    match place {
+        Some(index) => println!("{wanted} is at index {index}"),
+        None => println!("{wanted} isn't there"),
+    }
+}

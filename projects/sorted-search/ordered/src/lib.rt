@@ -1,0 +1,55 @@
+#![total]
+
+/// An index where `wanted` is, if there is one.
+pub fn search(items: &[u32], wanted: u32) -> Option<usize>
+    requires sorted { specs.IsSorted items.now }
+    ensures hit { (i : ℕ) → result ≡ Some i → specs.At items.now i wanted }
+    ensures miss { result ≡ None → (i : ℕ) → ¬ specs.At items.now i wanted }
+{
+    let mut low = 0;
+    let mut high = items.len();
+    while low < high {
+        let half = (high - low) / 2;
+        let middle = low + half;
+        let found = items[middle];
+        if found == wanted {
+            return Some(middle);
+        }
+        if found < wanted {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    None
+}
+
+/// Sorts the numbers, the smallest first.
+pub fn sort(items: &mut [u32])
+    ensures sorted { specs.IsSorted items.new }
+    ensures same { specs.SameItems items.new items.old }
+{
+    let mut done = 0;
+    while done < items.len() {
+        insert(items, done);
+        done += 1;
+    }
+}
+
+/// Moves the item at `last` to its place among those before it.
+fn insert(items: &mut [u32], last: usize)
+    requires inside { last < length items.old }
+    requires front { specs.IsSortedTo last items.old }
+    ensures sorted { specs.IsSortedTo (last + 1) items.new }
+    ensures same { specs.SameItems items.new items.old }
+{
+    let mut place = last;
+    while place > 0 {
+        let before = place - 1;
+        if items[before] <= items[place] {
+            break;
+        }
+        items.swap(before, place);
+        place = before;
+    }
+}

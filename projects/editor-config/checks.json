@@ -1,0 +1,108 @@
+{
+  "lessons": [
+    "config-overview",
+    "config-specification",
+    "config-reading-a-line",
+    "config-line-proof",
+    "config-whole-file",
+    "config-program"
+  ],
+  "checks": [
+    {
+      "name": "editor",
+      "target": "//editor",
+      "expect": "output",
+      "run": "bazel-bin/editor/editor",
+      "stdout": "font 16, tab 2\nfont 14, tab 8\nmistake in line 2\nmistake in line 2\n",
+      "changes": []
+    },
+    {
+      "name": "windows-line-ending",
+      "target": "//editor",
+      "expect": "output",
+      "run": "bazel-bin/editor/editor",
+      "stdout": "mistake in line 1\n",
+      "changes": [
+        [
+          "editor/src/main.rt",
+          "    show(\"# my editor\\nfont=16\\n\\ntab=2\");\n    show(\"tab=8\");\n    show(\"font=12\\ntab 4\");\n    show(\"font=20\\nfont=500\");\n",
+          "    show(\"font=16\\r\");\n"
+        ]
+      ]
+    },
+    {
+      "name": "reads-a-file",
+      "target": "//editor",
+      "expect": "output",
+      "run": "bazel-bin/editor/editor; printf 'font=20\\ntab=3' > editor.conf; bazel-bin/editor/editor",
+      "stdout": "can't read editor.conf\nfont 20, tab 3\n",
+      "changes": [
+        [
+          "editor/src/main.rt",
+          "    show(\"# my editor\\nfont=16\\n\\ntab=2\");\n    show(\"tab=8\");\n    show(\"font=12\\ntab 4\");\n    show(\"font=20\\nfont=500\");\n",
+          "    match std::fs::read_to_string(\"editor.conf\") {\n        Ok(text) => show(&text),\n        Err(_) => println!(\"can't read editor.conf\"),\n    }\n"
+        ]
+      ]
+    },
+    {
+      "name": "wrong-default",
+      "target": "//settings",
+      "expect": "refused",
+      "message": [
+        "parse-loop-rest-init"
+      ],
+      "changes": [
+        [
+          "settings/src/lib.rt",
+          "(14, 4)",
+          "(12, 4)"
+        ]
+      ]
+    },
+    {
+      "name": "wrong-limit",
+      "target": "//settings",
+      "expect": "refused",
+      "message": [
+        "read_line"
+      ],
+      "changes": [
+        [
+          "settings/src/lib.rt",
+          "\"font=\", 6, 72",
+          "\"font=\", 6, 99"
+        ]
+      ]
+    },
+    {
+      "name": "forgets-the-tab",
+      "target": "//settings",
+      "expect": "refused",
+      "message": [
+        "read_line"
+      ],
+      "changes": [
+        [
+          "settings/src/lib.rt",
+          "Some((n, settings.1))",
+          "Some((n, 4))"
+        ]
+      ]
+    },
+    {
+      "name": "jumps-over-bad-lines",
+      "target": "//settings",
+      "expect": "refused",
+      "message": [
+        "parse-loop-rest-preserved"
+      ],
+      "changes": [
+        [
+          "settings/src/lib.rt",
+          "        let Some(next) = read_line(line, settings) else {\n            return Err(done);\n        };\n",
+          "        let next = match read_line(line, settings) {\n            Some(next) => next,\n            None => settings,\n        };\n"
+        ]
+      ]
+    }
+  ]
+}

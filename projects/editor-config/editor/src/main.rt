@@ -1,0 +1,19 @@
+//! Reads four settings texts, and says what is in them.
+
+use settings::parse;
+
+#[unconfined]
+fn main() {
+    show("# my editor\nfont=16\n\ntab=2");
+    show("tab=8");
+    show("font=12\ntab 4");
+    show("font=20\nfont=500");
+}
+
+#[unconfined]
+fn show(text: &str) {
+    match parse(text) {
+        Ok((font, tab)) => println!("font {font}, tab {tab}"),
+        Err(line) => println!("mistake in line {}", line + 1),
+    }
+}

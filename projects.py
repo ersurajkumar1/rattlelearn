@@ -1,0 +1,124 @@
+"""Builds the projects of the course, then plants bugs in them and compares each result with checks.json.
+
+python3 projects.py                             every project (needs Bazel and RATTLE_WORKSPACE)
+python3 projects.py small-bank                  only this project
+python3 projects.py small-bank bank task-count  only these checks of it
+python3 projects.py --lessons FOLDER            checks that the code here still matches the lessons
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import textwrap
+import time
+from pathlib import Path
+
+from run import problem
+
+ROOT = Path(__file__).parent / "projects"
+
+
+def apply(files: dict[str, str], changes: list[list[str | None]]) -> dict[str, str]:
+    """Each change is a file, the old text (None adds to the end) and the new text."""
+    result = dict(files)
+    for file, old, new in changes:
+        if old is None:
+            result[file] += new
+        else:
+            assert old in result[file], f"{file} doesn't have {old!r}"
+            result[file] = result[file].replace(old, new, 1)
+    return result
+
+
+def shell(command: list[str] | str, folder: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command, shell=isinstance(command, str), cwd=folder, capture_output=True, text=True, timeout=timeout
+    )
+
+
+def annotate(kind: str, title: str, text: str) -> None:
+    """Shows the text on the public page of the run. GitHub cuts long ones, so this keeps the start."""
+    escaped = text[:3800].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::{kind} title={title}::{escaped}", flush=True)
+
+
+def clean(log: str) -> str:
+    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --verbose)")
+    log = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", log)
+    return "\n".join(line for line in log.splitlines() if not noise.match(line))
+
+
+def run(name: str, only: list[str]) -> list[str]:
+    folder = ROOT / name
+    spec = json.loads((folder / "checks.json").read_text())
+    paths = [p for p in folder.rglob("*") if p.suffix in {".rt", ".antt"} and "bazel-" not in str(p)]
+    files = {str(p.relative_to(folder)): p.read_text() for p in paths}
+    failed, summary = [], []
+    for check in [c for c in spec["checks"] if not only or c["name"] in only]:
+        start = time.monotonic()
+        try:
+            for file, text in apply(files, check["changes"]).items():
+                if (folder / file).read_text() != text:
+                    (folder / file).write_text(text)
+            override = f"--override_module=rattle={os.environ['RATTLE_WORKSPACE']}"
+            build = shell(["bazel", "build", override, check["target"]], folder, 3600)
+            stdout = None
+            if build.returncode == 0 and check["expect"] == "output":
+                stdout = shell(check["run"], folder, 120).stdout
+        finally:
+            for file, text in files.items():
+                (folder / file).write_text(text)
+        log = clean(build.stdout + build.stderr)
+        wrong = problem(check, build.returncode, log, stdout)
+        line = f"{'FAIL' if wrong else 'ok':4} {check['name']} ({time.monotonic() - start:.0f} s) {wrong or ''}"
+        print(line, flush=True)
+        summary.append(line)
+        if wrong or check["expect"] == "refused":
+            print(f"::group::{name}/{check['name']}: log\n{log}\n::endgroup::", flush=True)
+        if wrong:
+            failed.append(f"{name}/{check['name']}")
+            annotate("error", f"{name}/{check['name']}", f"{wrong}\n{log}")
+        elif check["expect"] == "refused":
+            goals = sorted(set(re.findall(r"^.*\bgoal\b.*$", log, re.M)))
+            summary.append("       " + " | ".join(goals)[:260])
+    annotate("notice", name, "\n".join(summary))
+    return failed
+
+
+def blocks(lesson: str) -> list[tuple[str, str]]:
+    """The code blocks that name a file, as pairs of the file and the code."""
+    found = re.findall(r'^```\w+ title="([^"]+)"[^\n]*\n(.*?)^```', lesson, re.M | re.S)
+    return [(file, textwrap.dedent(code).strip()) for file, code in found]
+
+
+def compare(name: str, lessons: Path) -> list[str]:
+    """Each line of a lesson's block has to be in the file, in the same order. Imports may be merged."""
+    folder, missing = ROOT / name, []
+    for lesson in json.loads((folder / "checks.json").read_text())["lessons"]:
+        for file, code in blocks((lessons / f"{lesson}.mdx").read_text()):
+            if not (folder / file).exists():
+                continue
+            text = "\n".join(line.strip() for line in (folder / file).read_text().splitlines())
+            for part in re.split(r"\n\s*\n", code):
+                lines = "\n".join(line.strip() for line in part.splitlines())
+                if lines.removesuffix("\n}") not in text and not re.match(r"(//!.*\n)?(from|use) ", lines):
+                    missing.append(f"{name}/{file} differs from {lesson}: {lines[:70]!r}")
+    return missing
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if args[:1] == ["--lessons"]:
+        failed = [line for folder in sorted(ROOT.iterdir()) if folder.is_dir() for line in compare(folder.name, Path(args[1]))]
+        print("\n".join(failed) or "ok   the projects match the lessons")
+    else:
+        names = args[:1] or sorted(f.name for f in ROOT.iterdir() if f.is_dir())
+        failed = [line for name in names for line in run(name, args[1:])]
+        print(f"\n{len(failed)} failed: {', '.join(failed)}" if failed else "\nall passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

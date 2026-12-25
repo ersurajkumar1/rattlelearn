@@ -1,0 +1,218 @@
+{
+  "lessons": [
+    "wc-overview",
+    "wc-specification",
+    "wc-counting",
+    "wc-blocks",
+    "wc-program"
+  ],
+  "checks": [
+    {
+      "name": "wc",
+      "target": "//wc",
+      "expect": "output",
+      "run": "printf 'a\\nb\\n' | bazel-bin/wc/wc",
+      "stdout": "2 4\n",
+      "changes": []
+    },
+    {
+      "name": "wc-like-the-system",
+      "target": "//wc",
+      "expect": "output",
+      "run": "f=counting/src/lib.rt; [ \"$(wc -l -c < $f | xargs)\" = \"$(bazel-bin/wc/wc < $f)\" ] && echo same",
+      "stdout": "same\n",
+      "changes": []
+    },
+    {
+      "name": "wc-many-blocks",
+      "target": "//wc",
+      "expect": "output",
+      "run": "seq 100000 | bazel-bin/wc/wc",
+      "stdout": "100000 588895\n",
+      "changes": []
+    },
+    {
+      "name": "count-starts-at-1",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "loop-byte-init"
+      ],
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "let mut count = 0;",
+          "let mut count = 1;"
+        ]
+      ]
+    },
+    {
+      "name": "counts-the-letter-n",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "loop-byte-preserved"
+      ],
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "b'\\n'",
+          "b'n'"
+        ]
+      ]
+    },
+    {
+      "name": "counts-twice",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "loop-byte-preserved"
+      ],
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "count += 1",
+          "count += 2"
+        ]
+      ]
+    },
+    {
+      "name": "returns-zero",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "returns"
+      ],
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "        }\n    }\n    count\n",
+          "        }\n    }\n    0\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-an-invariant",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "returns"
+      ],
+      "changes": [
+        [
+          "counting/proofs/Invariants.antt",
+          "  loop-byte = λ now. (now.count + lines now.byte-iterator ≡ lines now.bytes.now)\n      × (now.count + length now.byte-iterator ≤ length now.bytes.now);\n",
+          "  loop-byte = λ now. now.count + length now.byte-iterator ≤ length now.bytes.now;\n"
+        ]
+      ]
+    },
+    {
+      "name": "swapped-numbers",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "add"
+      ],
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "Some(Tally { lines, bytes })",
+          "Some(Tally { lines: bytes, bytes: lines })"
+        ]
+      ]
+    },
+    {
+      "name": "add-gives-none",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "add"
+      ],
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "        let lines = self.lines.checked_add(count_lines(block) as u64)?;\n        let bytes = self.bytes.checked_add(block.len() as u64)?;\n        Some(Tally { lines, bytes })",
+          "        None"
+        ]
+      ]
+    },
+    {
+      "name": "wrong-specification",
+      "target": "//counting",
+      "expect": "refused",
+      "message": [
+        "no_newline"
+      ],
+      "changes": [
+        [
+          "counting/specs/Lib.antt",
+          "lines [] = 0",
+          "lines [] = 1"
+        ],
+        [
+          "counting/src/lib.rt",
+          "let mut count = 0;",
+          "let mut count = 1;"
+        ]
+      ]
+    },
+    {
+      "name": "task-spaces",
+      "target": "//counting",
+      "expect": "proved",
+      "changes": [
+        [
+          "counting/specs/Lib.antt",
+          null,
+          "\nabbrev pub spaces : List ℕ → ℕ\nspaces [] = 0\nspaces (byte ∷ rest) = cond (eqb byte 32) 1 0 + spaces rest\n\nabbrev pub occurrences : (wanted : ℕ) → List ℕ → ℕ\noccurrences _ [] = 0\noccurrences wanted (byte ∷ rest) = cond (eqb byte wanted) 1 0 + occurrences wanted rest\n"
+        ],
+        [
+          "counting/src/lib.rt",
+          null,
+          "\n#[total]\npub fn count_spaces(bytes: &[u8]) -> usize\n    ensures { result ≡ specs.spaces bytes.now }\n{\n    let mut count = 0;\n    for &byte in bytes {\n        if byte == b' ' {\n            count += 1;\n        }\n    }\n    count\n}\n"
+        ],
+        [
+          "counting/proofs/Invariants.antt",
+          null,
+          "\nabbrev pub count_spaces {𝓁} : count_spaces-given {𝓁, _}\ncount_spaces = record {\n  loop-byte = λ now. (now.count + spaces now.byte-iterator ≡ spaces now.bytes.now)\n      × (now.count + length now.byte-iterator ≤ length now.bytes.now);\n}\n"
+        ],
+        [
+          "counting/proofs/Invariants.antt",
+          "use count_lines-given",
+          "use count_lines-given, count_spaces-given"
+        ],
+        [
+          "counting/proofs/Invariants.antt",
+          "specs use lines",
+          "specs use lines, spaces"
+        ]
+      ]
+    },
+    {
+      "name": "task-add-start",
+      "target": "//counting",
+      "expect": "proved",
+      "changes": [
+        [
+          "counting/src/lib.rt",
+          "impl Tally {\n    #[total]\n    pub fn add(",
+          "impl Tally {\n    #[total]\n    pub fn add_start(self, buffer: &[u8], count: usize) -> Option<Tally>\n        requires { count ≤ length buffer.now }\n        ensures {\n            elim result [\n              | Some it ↦ it.lines ≡ self.lines + specs.lines (take count buffer.now)\n              | None ↦ ⊤\n            ]\n        }\n    {\n        self.add(&buffer[..count])\n    }\n\n    #[total]\n    pub fn add("
+        ]
+      ]
+    },
+    {
+      "name": "task-two-statuses",
+      "target": "//wc",
+      "expect": "output",
+      "run": "printf 'a\\nb\\n' | bazel-bin/wc/wc; bazel-bin/wc/wc < /; echo $?",
+      "stdout": "2 4\n1\n",
+      "changes": [
+        [
+          "wc/src/main.rt",
+          "#[unconfined]\nfn main() -> u8 {\n    match count_input() {\n        Some(tally) => {\n            println!(\"{} {}\", tally.lines, tally.bytes);\n            0\n        }\n        None => 1,\n    }\n}\n\n/// Gives `None` if a read fails, or if the numbers get too big.\n#[unconfined]\nfn count_input() -> Option<Tally> {\n    let mut tally = Tally::empty();\n    let mut buffer = [0; 4096];\n    loop {\n        let Ok(count) = io::read(INPUT, &mut buffer) else {\n            return None;\n        };\n        if count == 0 {\n            return Some(tally);\n        }\n        tally = tally.add(&buffer[..count])?;\n    }\n}",
+          "#[unconfined]\nfn main() -> u8 {\n    match count_input() {\n        Ok(tally) => {\n            println!(\"{} {}\", tally.lines, tally.bytes);\n            0\n        }\n        Err(status) => status,\n    }\n}\n\n#[unconfined]\nfn count_input() -> Result<Tally, u8> {\n    let mut tally = Tally::empty();\n    let mut buffer = [0; 4096];\n    loop {\n        let Ok(count) = io::read(INPUT, &mut buffer) else {\n            return Err(1);\n        };\n        if count == 0 {\n            return Ok(tally);\n        }\n        let Some(next) = tally.add(&buffer[..count]) else {\n            return Err(2);\n        };\n        tally = next;\n    }\n}"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from native.List use get_elem?
+from std.List use List, Perm
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub At : List ℕ → (index value : ℕ) → Type 0
+At list index value = get_elem? list index ≡ some value
+
+abbrev pub IsSorted : List ℕ → Type 0
+IsSorted list =
+    (i j x y : ℕ) → i < j → At list i x → At list j y → x ≤ y
+
+abbrev pub SameItems : (one other : List ℕ) → Type 0
+SameItems one other = Perm one other
+
+abbrev pub IsSortedTo : (end : ℕ) → List ℕ → Type 0
+IsSortedTo end list =
+    (i j x y : ℕ)
+    → i < j → j < end → At list i x → At list j y → x ≤ y

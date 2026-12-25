@@ -1,0 +1,33 @@
+//! Counts the lines and bytes of its input.
+
+use counting::Tally;
+use std::io;
+
+const INPUT: u32 = 0;
+
+#[unconfined]
+fn main() -> u8 {
+    match count_input() {
+        Some(tally) => {
+            println!("{} {}", tally.lines, tally.bytes);
+            0
+        }
+        None => 1,
+    }
+}
+
+/// Gives `None` if a read fails, or if the numbers get too big.
+#[unconfined]
+fn count_input() -> Option<Tally> {
+    let mut tally = Tally::empty();
+    let mut buffer = [0; 4096];
+    loop {
+        let Ok(count) = io::read(INPUT, &mut buffer) else {
+            return None;
+        };
+        if count == 0 {
+            return Some(tally);
+        }
+        tally = tally.add(&buffer[..count])?;
+    }
+}

@@ -1,0 +1,33 @@
+name: Build the projects
+
+on:
+  push:
+    branches: [main]
+    paths: [projects/**, projects.py, .github/workflows/projects.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  project:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [small-bank, word-tools, sorted-search, editor-config, ticket-counter]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 test_run.py
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      # Unofficial. It stops unless the compiler has the hash that independent builds reported.
+      - uses: CS21B043/setup-rattle@243b80176b64ddf5616130a495b682075519e625
+      - run: python3 projects.py ${{ matrix.name }}
+      - name: Show memory and disk
+        if: always()
+        run: |
+          echo "::notice title=${{ matrix.name }} machine::$(free -h | awk 'NR>1' | tr '\n' ';') disk $(df -h / | awk 'NR==2{print $3" used, "$4" free"}'), peak memory of all programs $(($(cat /sys/fs/cgroup/system.slice/memory.peak 2>/dev/null || echo 0) / 1048576)) MiB"
