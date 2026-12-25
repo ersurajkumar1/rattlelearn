@@ -1427,6 +1427,77 @@
       ]
     },
     {
+      "name": "empty-pattern-matches-anything",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "const EMPTY: u8 = 0;\n\nfn pick() -> Option<u8>\n    ensures { elim result [ Some EMPTY ↦ ⊤ | _ ↦ ⊥ ] }\n{\n    Some(3)\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "empty-compared",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "const EMPTY: u8 = 0;\n\nfn pick() -> Option<u8>\n    ensures { result ≡ Some types.EMPTY }\n{\n    Some(3)\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "empty-equal",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "const EMPTY: u8 = 0;\n\nfn pick() -> Option<u8>\n    ensures { result ≡ Some types.EMPTY }\n{\n    Some(EMPTY)\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
+      "name": "no-list-is-shorter-than-0",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn largest(items: &[u32]) -> usize\n    requires { length items.now < 0 }\n    ensures { result ≡ 42 }\n{\n    0\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ]
+    },
+    {
       "name": "minus-stops-at-0",
       "target": "//own",
       "expect": "proved",

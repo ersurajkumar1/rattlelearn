@@ -1372,6 +1372,23 @@
       ]
     },
     {
+      "name": "shift-with-powers-as-in-the-lesson",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "pub fn bit(k: u32) -> u32\n    requires { k < 32 }\n    ensures { 0 < result }\n{\n    1 << k\n}\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use with_powers as default_tactic\n"
+        ]
+      ]
+    },
+    {
       "name": "two-tactics",
       "target": "//own",
       "expect": "proved",
