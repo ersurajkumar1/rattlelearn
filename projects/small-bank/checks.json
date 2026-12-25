@@ -126,6 +126,22 @@
       ]
     },
     {
+      "name": "undo-by-hand-needs-more-proof",
+      "target": "//ledger",
+      "expect": "refused",
+      "message": [
+        "impl-Ledger-transfer",
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "ledger/src/lib.rt",
+          "        if self.accounts.len() <= to {\n            return Err(Refusal::NoAccount);\n        }\n        self.withdraw(from, amount)?;\n        self.deposit(to, amount)\n",
+          "        self.withdraw(from, amount)?;\n        if self.deposit(to, amount).is_err() {\n            self.deposit(from, amount)?;\n            return Err(Refusal::NoAccount);\n        }\n        Ok(())\n"
+        ]
+      ]
+    },
+    {
       "name": "task-honest-reasons",
       "target": "//ledger",
       "expect": "proved",

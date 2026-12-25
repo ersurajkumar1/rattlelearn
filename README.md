@@ -21,6 +21,9 @@ A broken example has to fail for the right reason, so a missing file doesn't cou
 
 Each folder in `projects/` is a whole project, put together from the code in its lessons. Its `checks.json` lists the
 builds: the project itself, answers to tasks, and planted bugs that Rattle has to refuse. `projects.py` runs them.
+The text in `message` shows where a planted bug was caught: an open goal, or the line of the proof that no longer fits.
+
+Changes are tried on the branch `try` first.
 
 GitHub Actions runs the checks on each push. The compiler comes from
 [setup-rattle](https://github.com/CS21B043/setup-rattle), an unofficial build of upstream commit `3237c1496`. The action

@@ -176,9 +176,13 @@
       ]
     },
     {
-      "name": "task-place-for",
+      "name": "contract-of-place-for",
       "target": "//ordered",
-      "expect": "proved",
+      "expect": "refused",
+      "message": [
+        "goal loop-init",
+        "goal loop-smaller"
+      ],
       "changes": [
         [
           "ordered/src/lib.rt",
