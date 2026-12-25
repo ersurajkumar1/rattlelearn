@@ -1710,6 +1710,44 @@
       ]
     },
     {
+      "name": "one-typed-step-as-in-the-box",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom std.Path use ◌∙◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≡ 2 * c = p ∙ q in\n    omega only (step)\n"
+        ]
+      ]
+    },
+    {
+      "name": "a-true-step-that-is-not-enough",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "the goal does not follow from what it read"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "\n"
+        ],
+        [
+          "own/proofs/Lib.antt",
+          null,
+          "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≤ 4 * c = omega in\n    omega only (step)\n"
+        ]
+      ],
+      "show": true
+    },
+    {
       "name": "omega-in-one-go",
       "target": "//own",
       "expect": "proved",
@@ -2392,10 +2430,7 @@
     {
       "name": "large-match-joined",
       "command": "timeout 1500 bazel build --override_module=rattle=\"$RATTLE_WORKSPACE\" //own 2>&1 | tail -40; exit ${PIPESTATUS[0]}",
-      "expect": "refused",
-      "message": [
-        "error"
-      ],
+      "expect": "proved",
       "changes": [
         [
           "own/src/lib.rt",

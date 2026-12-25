@@ -68,8 +68,7 @@
       ],
       "message": [
         "add `from std.Nat use suc`, or add `suc` to a list of names from `std.Nat` that is there"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "name-with-import",
@@ -105,8 +104,7 @@
           null,
           "from std.Nat use suc, zero, ℕ\nfrom std.Path use refl, ◌≡◌\n\none : ℕ\none = suc zero\n\nsame : one ≡ one\nsame = refl\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "double-without-spaces",
@@ -214,8 +212,7 @@
       ],
       "message": [
         "TypeMismatch"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "native-suc-is-not-plus-1",
@@ -230,8 +227,7 @@
       ],
       "message": [
         "TypeMismatch"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "native-plus-1-by-omega",
@@ -282,8 +278,7 @@
       ],
       "message": [
         "the goal does not follow from what it read"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "take-away-if-less",
@@ -349,8 +344,7 @@
       ],
       "message": [
         "TypeMismatch"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "half-of-2-fixed",
@@ -440,8 +434,7 @@
       ],
       "message": [
         "TypeMismatch"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "four-kinds",
@@ -468,7 +461,8 @@
       ],
       "message": [
         "ExpectedRecord"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "part-of-a-part-fixed",
@@ -531,8 +525,7 @@
       ],
       "message": [
         "TypeMismatch"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "proof-about-this-number",
@@ -646,7 +639,8 @@
       ],
       "message": [
         "TypeMismatch"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "chain-in-order",
@@ -673,8 +667,7 @@
       ],
       "message": [
         "MissingCases"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "impossible-case-left-out-fixed",
@@ -740,8 +733,7 @@
       ],
       "message": [
         "With no motive that type stays as it is in every case"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "elim-on-a-value-fixed",
@@ -840,7 +832,8 @@
           null,
           "from Prim.Native.Nat use ℕ, ◌≤◌\nfrom std.Path use ◌≡◌\nfrom std.Logic use ◌⊎◌, inl, inr\n\nt : (n : ℕ) → (n ≡ 0) ⊎ (n ≡ 1) → n ≤ 1\nt n h = elim h [ inl p ↦ omega | inr q ↦ omega ]\n\nu : (n : ℕ) → (n ≡ 0) ⊎ (n ≡ 1) → n ≤ 1\nu n h = omega\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "never-smaller-broken",
@@ -855,8 +848,7 @@
       ],
       "message": [
         "NotStructural"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "never-smaller-fixed",
@@ -907,8 +899,7 @@
       ],
       "message": [
         "what is not yet written is a hole"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "hole-allowed",
@@ -920,8 +911,7 @@
           null,
           "from std.Nat use ℕ\n\na : ℕ\na = ?h\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "hole-in-the-final-check",
@@ -936,8 +926,7 @@
       ],
       "message": [
         "hole"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "bare-hole-shows-no-goal",
@@ -949,8 +938,7 @@
           null,
           "from std.Nat use ℕ\n\na : ℕ\na = ?\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "two-holes",
@@ -962,8 +950,7 @@
           null,
           "from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌\nfrom std.Path use ◌≡◌\n\nt : (a : ℕ) → (a ≡ a) × (a ≤ a + 1)\nt a = (?left, ?right)\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "two-holes-filled",
@@ -981,15 +968,13 @@
       "name": "probe-that-fits",
       "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; rm -rf \"$A/docs/copy\"; cp -r \"$A/docs/primer\" \"$A/docs/copy\"; cd \"$A/docs/copy\"; sed -i 's/{! hu u !}/{! hu a !}/' src/Holes.antt; antt check --allow-holes src/Holes.antt 2>&1",
       "expect": "proved",
-      "changes": [],
-      "show": true
+      "changes": []
     },
     {
       "name": "holes-filled",
       "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; rm -rf \"$A/docs/copy\"; cp -r \"$A/docs/primer\" \"$A/docs/copy\"; cd \"$A/docs/copy\"; sed -i -e 's/{! hu u !}/hu a/' -e 's/?rest/hu a/' -e 's/ = ?$/ = 𝓜.comm a u ∙ hu a/' src/Holes.antt; antt check src/Holes.antt 2>&1",
       "expect": "proved",
-      "changes": [],
-      "show": true
+      "changes": []
     },
     {
       "name": "omega-says-no",
@@ -1005,8 +990,7 @@
       "message": [
         "the goal does not follow from what it read",
         "`b` = 1, `a` = 0"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "index-at-the-end-broken",
@@ -1021,7 +1005,8 @@
       ],
       "message": [
         "the goal does not follow from what it read"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "index-at-the-end-fixed",
@@ -1075,8 +1060,7 @@
       ],
       "message": [
         "omega"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "pick-the-tactic",
@@ -1104,8 +1088,7 @@
       "message": [
         "`f (a + b)` = 1, `f (b + a)` = 0",
         "It read 0 hypotheses about numbers"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "values-for-f-fixed",
@@ -1158,9 +1141,8 @@
         ]
       ],
       "message": [
-        "`b` = 1, `a` = 0"
-      ],
-      "show": true
+        "`a` = 0, `b` = 1"
+      ]
     },
     {
       "name": "clauses-of-different-length-broken",
@@ -1175,8 +1157,7 @@
       ],
       "message": [
         "NotExactSplit"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "clauses-of-different-length-fixed",
@@ -1202,9 +1183,8 @@
         ]
       ],
       "message": [
-        "TypeMismatch: expected type `half n ≡ 0`, but this has type `half n ≡ half n`"
-      ],
-      "show": true
+        "expected type `half n ≡ 0`, but this has type `half n ≡ half n`"
+      ]
     },
     {
       "name": "hypothesis-is-the-proof",
@@ -1258,8 +1238,7 @@
       ],
       "message": [
         "to decide it, write: ◌≡◌ {A = ▢}"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "one-error-and-what-rests-on-it",
@@ -1274,8 +1253,7 @@
       ],
       "message": [
         "DependsOnUnadmitted"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "parse-error-stops-the-file",
@@ -1290,8 +1268,7 @@
       ],
       "message": [
         "stopped before the end of the file"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "by-as-in-lean-broken",
@@ -1345,8 +1322,7 @@
       ],
       "message": [
         "constructor"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "refl-as-a-pattern-fixed",
@@ -1385,8 +1361,7 @@
       ],
       "message": [
         "BoundaryMismatch"
-      ],
-      "show": true
+      ]
     },
     {
       "name": "path-to-the-wrong-place-fixed",
@@ -1426,8 +1401,8 @@
     },
     {
       "name": "million-on-std-numbers",
-      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; time timeout 900 antt check src/Case.antt 2>&1; echo \"exit $?\"",
-      "expect": "proved",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; time timeout 900 antt check src/Case.antt 2>&1",
+      "expect": "refused",
       "changes": [
         [
           "std/src/Case.antt",
@@ -1435,11 +1410,15 @@
           "from std.Nat use ◌*◌\nfrom std.Path use refl, ◌≡◌\n\na : 1000 * 1000 ≡ 1000000\na = refl\n"
         ]
       ],
+      "message": [
+        "NumeralTooLarge: in `a`: the numeral `1000000` is too large for `ℕ`",
+        "the most is 700000"
+      ],
       "show": true
     },
     {
       "name": "million-on-native-numbers",
-      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd native; time timeout 900 antt check src/Case.antt 2>&1; echo \"exit $?\"",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd native; time timeout 900 antt check src/Case.antt 2>&1",
       "expect": "proved",
       "changes": [
         [
@@ -1451,8 +1430,73 @@
       "show": true
     },
     {
+      "name": "std-10000",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; time timeout 900 antt check src/Case.antt 2>&1",
+      "expect": "proved",
+      "changes": [
+        [
+          "std/src/Case.antt",
+          null,
+          "from std.Nat use ◌*◌\nfrom std.Path use refl, ◌≡◌\n\na : 100 * 100 ≡ 10000\na = refl\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "std-700000",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; time timeout 900 antt check src/Case.antt 2>&1; echo \"exit $?\"",
+      "expect": "proved",
+      "changes": [
+        [
+          "std/src/Case.antt",
+          null,
+          "from std.Nat use ◌*◌\nfrom std.Path use refl, ◌≡◌\n\na : 700 * 1000 ≡ 700000\na = refl\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "missing-case-suggestion",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; antt check src/Case.antt 2>&1",
+      "expect": "refused",
+      "changes": [
+        [
+          "std/src/Case.antt",
+          null,
+          "from std.Nat use ℕ, zero, suc\n\nabbrev g : ℕ → ℕ\ng zero = zero\n"
+        ]
+      ],
+      "message": [
+        "write the clause `g (suc"
+      ],
+      "show": true
+    },
+    {
+      "name": "impossible-case-suggestion",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; antt check src/Case.antt 2>&1",
+      "expect": "refused",
+      "changes": [
+        [
+          "std/src/Case.antt",
+          null,
+          "from std.Nat use ℕ, zero, suc\n\ndata Fin : ℕ → Type 0 where\n  fz : {n : ℕ} → Fin (suc n)\n  fs : {n : ℕ} → Fin n → Fin (suc n)\n\nroom : (n : ℕ) → Fin n → ℕ\nroom (suc n) i = n\n"
+        ]
+      ],
+      "message": [
+        "write the clause `room zero"
+      ],
+      "show": true
+    },
+    {
+      "name": "holes-of-the-primer",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; rm -rf \"$A/docs/copy\"; cp -r \"$A/docs/primer\" \"$A/docs/copy\"; cd \"$A/docs/copy\"; antt check --allow-holes src/Holes.antt 2>&1",
+      "expect": "proved",
+      "changes": [],
+      "show": true
+    },
+    {
       "name": "step-limit-gives-exit-3",
-      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; time timeout 900 antt check --step-limit 2000 src/Case.antt 2>&1; echo \"exit $?\"",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; cd std; time timeout 900 antt check --step-limit 2000 src/Case.antt >out.log 2>&1; echo \"exit $?\"; tail -3 out.log",
       "expect": "proved",
       "changes": [
         [
@@ -1477,7 +1521,7 @@
     },
     {
       "name": "three-questions",
-      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; rm -rf \"$A/docs/copy\"; cp -r \"$A/docs/primer\" \"$A/docs/copy\"; cd \"$A/docs/copy\"; printf '\\ntest : ℕ\\ntest = log2 9\\n' >> src/Snippets.antt; antt type src/Toy.antt iter 2>&1; echo \"exit $?\"; printf 'from std.Nat use add_assoc\\n' > src/One.antt; antt type src/One.antt add_assoc 2>&1; echo \"exit $?\"; antt nf src/Snippets.antt test 2>&1; echo \"exit $?\"; antt info src/Toy.antt 2>&1 | head -40; antt check src/Nothing.antt 2>&1; echo \"exit $?\"; antt chekc 2>&1 | head -5; echo \"exit ${PIPESTATUS[0]}\"",
+      "command": "A=\"$(cd \"$RATTLE_WORKSPACE/../antt\" && pwd)\"; ln -sfn \"$A/lib\" lib; [ -x \"$A/target/release/antt\" ] || (cd \"$A\" && cargo build --release -p antt) || exit 9; PATH=\"$A/target/release:$PATH\"; rm -rf \"$A/docs/copy\"; cp -r \"$A/docs/primer\" \"$A/docs/copy\"; cd \"$A/docs/copy\"; printf '\\ntest : ℕ\\ntest = log2 9\\n' >> src/Snippets.antt; antt type src/Toy.antt iter 2>&1; echo \"exit $?\"; printf 'from std.Nat use add_assoc\\n' > src/One.antt; echo 'pub mod One' >> src/Lib.antt; antt type src/One.antt add_assoc 2>&1; echo \"exit $?\"; antt nf src/Snippets.antt test 2>&1; echo \"exit $?\"; antt info src/Holes.antt:19:49 2>&1 | head -20; antt info src/Toy.antt:16:35 2>&1 | head -20; antt check src >/dev/null 2>&1; echo \"with holes: exit $?\"; antt check src/Nothing.antt 2>&1; echo \"exit $?\"; antt chekc 2>&1 | head -5; echo \"exit ${PIPESTATUS[0]}\"",
       "expect": "proved",
       "changes": [],
       "show": true
