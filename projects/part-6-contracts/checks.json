@@ -167,8 +167,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "halves-of-9",
@@ -259,7 +258,8 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "data-in-quotes",
@@ -350,7 +350,8 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "clause-with-spaces",
@@ -387,8 +388,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "count-with-now",
@@ -586,8 +586,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "spec-with-abbrev",
@@ -713,14 +712,15 @@
         [
           "own/src/lib.rt",
           null,
-          "fn f() requires { get_elem? [ 1 ] 0 ≡ None } {}\n"
+          "fn f() requires { get_elem? {A = ℕ} [ 1 ] 0 ≡ None } {}\n"
         ],
         [
           "own/proofs/Lib.antt",
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "library-name-with-import",
@@ -730,7 +730,7 @@
         [
           "own/src/lib.rt",
           null,
-          "ghost { from native.List use get_elem? };\n\nfn f() requires { get_elem? [ 1 ] 0 ≡ None } {}\n"
+          "ghost { from native.List use get_elem? };\n\nfn f() requires { get_elem? {A = ℕ} [ 1 ] 0 ≡ None } {}\n"
         ],
         [
           "own/proofs/Lib.antt",
@@ -833,8 +833,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "sum-with-requires",
@@ -896,7 +895,6 @@
       "expect": "refused",
       "message": [
         "overflow_add",
-        "overflow_div",
         "in_bounds-items"
       ],
       "changes": [
@@ -905,8 +903,7 @@
           null,
           "fn before(items: &[u32], low: usize, high: usize, key: u32) -> bool {\n    let middle = (low + high) / 2;\n    items[middle] < key\n}\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "middle-can-overflow",
@@ -980,7 +977,8 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "io-with-mark",
@@ -1017,8 +1015,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "both-total",
@@ -1227,7 +1224,7 @@
         [
           "own/src/lib.rt",
           null,
-          "pub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n{\n    None\n}\n"
+          "ghost { from native.List use get_elem? as item_at };\n\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n{\n    None\n}\n"
         ],
         [
           "own/proofs/Lib.antt",
@@ -1247,14 +1244,15 @@
         [
           "own/src/lib.rt",
           null,
-          "pub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    None\n}\n"
+          "ghost { from native.List use get_elem? as item_at };\n\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    None\n}\n"
         ],
         [
           "own/proofs/Lib.antt",
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "macro-value-in-a-pattern",
@@ -1274,7 +1272,8 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "macro-value-compared",
@@ -1328,8 +1327,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "compared-with-the-constant",
@@ -1403,7 +1401,8 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "ask-with-a-check",
@@ -1529,7 +1528,7 @@
         [
           "own/src/lib.rt",
           null,
-          "#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
+          "ghost { from native.List use get_elem? as item_at };\n\n#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
         ],
         [
           "own/proofs/Invariants.antt",
@@ -1554,7 +1553,7 @@
         [
           "own/src/lib.rt",
           null,
-          "#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
+          "ghost { from native.List use get_elem? as item_at };\n\n#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
         ],
         [
           "own/proofs/Invariants.antt",
@@ -1576,7 +1575,7 @@
         [
           "own/src/lib.rt",
           null,
-          "#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n    ensures first {\n        (i j : ℕ) → result ≡ Some i → j < i → item_at items.now j ≢ Some key\n    }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
+          "ghost { from native.List use get_elem? as item_at };\n\n#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n    ensures first {\n        (i j : ℕ) → result ≡ Some i → j < i → item_at items.now j ≢ Some key\n    }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
         ],
         [
           "own/proofs/Invariants.antt",
@@ -1588,8 +1587,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use find-returns-clause-miss-goal\nfrom native.List use elements\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}\nfind-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "find-skips-the-first-item",
@@ -1602,7 +1600,7 @@
         [
           "own/src/lib.rt",
           null,
-          "#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 1;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
+          "ghost { from native.List use get_elem? as item_at };\n\n#[total]\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 1;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n"
         ],
         [
           "own/proofs/Invariants.antt",
@@ -1650,6 +1648,34 @@
           "own/proofs/Lib.antt",
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        ]
+      ],
+      "show": true
+    },
+    {
+      "name": "divide-by-2-has-no-goal",
+      "target": "//own",
+      "expect": "proved",
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn half(n: usize) -> usize {\n    n / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "divide-by-n-has-a-goal",
+      "target": "//own",
+      "expect": "refused",
+      "message": [
+        "goal nonzero_div-result"
+      ],
+      "changes": [
+        [
+          "own/src/lib.rt",
+          null,
+          "fn part(n: usize, m: usize) -> usize {\n    n / m\n}\n"
         ]
       ]
     }

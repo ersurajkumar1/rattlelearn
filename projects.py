@@ -45,8 +45,20 @@ def annotate(kind: str, title: str, text: str) -> None:
     print(f"::{kind} title={title}::{escaped}", flush=True)
 
 
+def report(kind: str, title: str, lines: list[str]) -> None:
+    """Splits the lines over several annotations, since each one is cut at 4096 characters."""
+    part = ""
+    for line in lines:
+        if len(part) + len(line) > 3000:
+            annotate(kind, title, part)
+            part = ""
+        part += f"{line[:700]}\n"
+    if part:
+        annotate(kind, title, part)
+
+
 def clean(log: str) -> str:
-    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --|Target |FAILED: |found \d|Starting|Extracting|\d{4}/|\s+currently)")
+    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --|Target |FAILED: |found \d|Starting|  bazel-bin/|ERROR: |info: |  Downloaded|   Compiling|Extracting|\d{4}/|\s+currently)")
     log = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", log)
     return "\n".join(line for line in log.splitlines() if not noise.match(line))
 
@@ -61,7 +73,7 @@ def run(name: str, only: list[str]) -> list[str]:
     project, rattle = ROOT / name, Path(os.environ["RATTLE_WORKSPACE"])
     spec = json.loads((project / "checks.json").read_text())
     own = own_files(project)
-    failed, summary, seen = [], [], []
+    failed, summary, seen, shown = [], [], [], []
     for check in [c for c in spec["checks"] if not only or c["name"] in only]:
         start = time.monotonic()
         folder = rattle if check.get("in_rattle") else project
@@ -89,7 +101,7 @@ def run(name: str, only: list[str]) -> list[str]:
         if wrong or check["expect"] == "refused":
             print(f"::group::{name}/{check['name']}: log\n{log}\n::endgroup::", flush=True)
         if check.get("show"):
-            annotate("notice", f"{name}/{check['name']}", log)
+            shown.append(f"== {check['name']}\n{log[:2500]}")
         if wrong:
             failed.append(f"{name}/{check['name']}")
             if log not in seen:
@@ -98,7 +110,8 @@ def run(name: str, only: list[str]) -> list[str]:
         elif check["expect"] == "refused":
             reasons = re.findall(r"^error: .*$|^    goal [^,\n]+", log, re.M)
             summary.append("     " + " | ".join(reason.strip()[:110] for reason in dict.fromkeys(reasons)))
-    annotate("notice", name, "\n".join(summary))
+    report("warning", name, [f"FAILED: {', '.join(failed) or 'none'}", *summary])
+    report("notice", f"{name} output", "\n".join(shown).splitlines())
     return failed
 
 

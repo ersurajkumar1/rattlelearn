@@ -52,8 +52,7 @@
           null,
           "fn f(a: u8) -> u8 ensures { a < result } { if a == 0 { return 1; }\n  a + 1\n}\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "two-returns-with-tactic",
@@ -73,8 +72,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "add-has-two-goals",
@@ -144,8 +142,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "record-in-place-of-the-fact",
@@ -165,8 +162,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use same-returns-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub same-returns {𝓁} : same-returns-goal {𝓁}\nsame-returns known = known.one.ensures\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "the-fact-itself",
@@ -203,8 +199,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use middle-in_bounds-items-goal\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub middle-in_bounds-items {𝓁} : middle-in_bounds-items-goal {𝓁}\nmiddle-in_bounds-items known = ?\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "middle",
@@ -241,8 +236,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom Rattle.own.crate.needs use add-needs\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub add {𝓁} : add-needs {𝓁}\nadd = record { returns = λ known. grind_qf }\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "record-with-both-fields",
@@ -279,8 +273,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use List, refl, ℕ, ◌≡◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\npub total : (xs : List ℕ) → xs ≡ xs\ntotal _ = refl\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "lemma-with-its-own-name",
@@ -380,8 +373,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "loop-without-an-invariant",
@@ -409,7 +401,7 @@
       "target": "//own",
       "expect": "refused",
       "message": [
-        "loop-i is not a field of record count-given"
+        "`loop-i` is not a field of record `count-given`"
       ],
       "changes": [
         [
@@ -550,7 +542,7 @@
       "target": "//own",
       "expect": "refused",
       "message": [
-        "loop-i is not a field"
+        "`loop-i` is not a field"
       ],
       "changes": [
         [
@@ -568,8 +560,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "backwards",
@@ -673,8 +664,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "count-above-at-least",
@@ -729,8 +719,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "invariant-with-now",
@@ -809,8 +798,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "small-at-most",
@@ -1205,8 +1193,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "three-by-the-tactic",
@@ -1263,8 +1250,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "twice-is-open",
@@ -1321,14 +1307,15 @@
         [
           "own/src/lib.rt",
           null,
-          "ghost { from native.List use get_or };\n\npub fn first(items: &[u32]) -> u32\n    requires { 0 < length items.now }\n    ensures { result ≡ get_or items.now 0 0 }\n{\n    items[0]\n}\n"
+          "ghost { from native.List use get_or };\n\npub fn item(items: &[u32], i: usize) -> u32\n    requires { i < length items.now }\n    ensures { result ≡ get_or items.now i 0 }\n{\n    items[i]\n}\n"
         ],
         [
           "own/proofs/Lib.antt",
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "get-or-with-elements",
@@ -1338,7 +1325,7 @@
         [
           "own/src/lib.rt",
           null,
-          "ghost { from native.List use get_or };\n\npub fn first(items: &[u32]) -> u32\n    requires { 0 < length items.now }\n    ensures { result ≡ get_or items.now 0 0 }\n{\n    items[0]\n}\n"
+          "ghost { from native.List use get_or };\n\npub fn item(items: &[u32], i: usize) -> u32\n    requires { i < length items.now }\n    ensures { result ≡ get_or items.now i 0 }\n{\n    items[i]\n}\n"
         ],
         [
           "own/proofs/Lib.antt",
@@ -1440,8 +1427,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "claim-in-its-place",
@@ -1641,7 +1627,7 @@
       "expect": "refused",
       "message": [
         "list a lemma about the terms that it did not look into",
-        "grind found no proof"
+        "`grind` found no proof"
       ],
       "changes": [
         [
@@ -1758,8 +1744,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≡ 2 * c = ? in\n    grind_qf only (step)\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "the-step-is-not-enough",
@@ -1779,8 +1764,7 @@
           null,
           "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\nfrom RattleGenerated.Prelude use ℕ, ◌*◌, ◌≡◌, ◌≤◌\nfrom Rattle.core.specs.Lemmas.Auto use auto\n\npub ruleset default_tactic = (auto)\n\nsteps : (a b c : ℕ) → a ≡ b → b ≡ 2 * c → a ≤ 3 * c\nsteps a b c p q =\n    let step : a ≤ 4 * c = ? in\n    grind_qf only (step)\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "two-cases",
@@ -1945,7 +1929,7 @@
       "target": "//own",
       "expect": "refused",
       "message": [
-        "has no E that can be named from here"
+        "has no `E` that can be named from here"
       ],
       "changes": [
         [
@@ -1963,8 +1947,7 @@
           null,
           "from Rattle.own.types use E\n\nabbrev pub same : E → E\nsame e = e\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "enum-in-a-module-renamed",
@@ -2049,8 +2032,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "vector-as-it-is-now",
@@ -2387,7 +2369,8 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "large-match-with-returns",
@@ -2404,8 +2387,7 @@
           null,
           "mod proofs {𝓁} where\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
         ]
-      ],
-      "show": true
+      ]
     },
     {
       "name": "large-match-joined",
