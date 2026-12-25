@@ -11,7 +11,7 @@
         [
           "editions/src/main.rs",
           null,
-          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n    print!(\"\");\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
         ]
       ]
     },
@@ -25,7 +25,7 @@
         [
           "editions/src/main.rs",
           null,
-          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n    print!(\"\");\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
         ]
       ]
     },
@@ -39,7 +39,7 @@
         [
           "editions/src/main.rs",
           null,
-          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n    print!(\"\");\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
         ]
       ]
     },
@@ -53,7 +53,7 @@
         [
           "editions/src/main.rs",
           null,
-          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n    print!(\"\");\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
         ]
       ]
     },
@@ -67,7 +67,7 @@
         [
           "editions/src/main.rs",
           null,
-          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n    print!(\"\");\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
         ]
       ]
     },
@@ -447,7 +447,7 @@
       "target": "//dialect",
       "expect": "refused",
       "message": [
-        "error"
+        "the only condition is `cfg(test)`"
       ],
       "changes": [
         [
@@ -474,7 +474,7 @@
       "target": "//old",
       "expect": "refused",
       "message": [
-        "error"
+        "expected `u8`, found `bool`"
       ],
       "changes": [
         [

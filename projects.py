@@ -25,7 +25,7 @@ def apply(files: dict[str, str], changes: list[list[str | None]]) -> dict[str, s
     result = dict(files)
     for file, old, new in changes:
         if old is None:
-            result[file] += new
+            result[file] = result.get(file, "") + new
         else:
             assert old in result[file], f"{file} doesn't have {old!r}"
             result[file] = result[file].replace(old, new, 1)
@@ -68,7 +68,7 @@ def run(name: str, only: list[str]) -> list[str]:
         files = {file: (rattle / file).read_text() for file, *_ in check["changes"]} if check.get("in_rattle") else own
         try:
             for file, text in apply(files, check["changes"]).items():
-                if (folder / file).read_text() != text:
+                if files.get(file) != text:
                     (folder / file).write_text(text)
             override = [] if check.get("in_rattle") else [f"--override_module=rattle={rattle}"]
             build = shell(check.get("command") or ["bazel", "build", *override, *check["target"].split()], folder, 5400)
@@ -78,13 +78,17 @@ def run(name: str, only: list[str]) -> list[str]:
         finally:
             for file, text in files.items():
                 (folder / file).write_text(text)
+            for file in {change[0] for change in check["changes"]} - files.keys():
+                (folder / file).unlink()
         log = clean(build.stdout + build.stderr)
-        wrong = problem(check, build.returncode, log, stdout)
+        wrong = problem(check, build.returncode, build.stdout + build.stderr, stdout)
         line = f"{'FAIL' if wrong else 'ok':4} {check['name']} ({time.monotonic() - start:.0f} s) {wrong or ''}"
         print(line, flush=True)
         summary.append(line)
         if wrong or check["expect"] == "refused":
             print(f"::group::{name}/{check['name']}: log\n{log}\n::endgroup::", flush=True)
+        if check.get("show"):
+            annotate("notice", f"{name}/{check['name']}", log)
         if wrong:
             failed.append(f"{name}/{check['name']}")
             if log not in seen:

@@ -33,7 +33,7 @@
       "target": "//program",
       "expect": "refused",
       "message": [
-        "error"
+        "which may do any IO"
       ],
       "changes": [
         [
@@ -91,7 +91,7 @@
       "target": "//program",
       "expect": "refused",
       "message": [
-        "error"
+        "so it can't promise anything"
       ],
       "changes": [
         [
@@ -337,7 +337,7 @@
       "target": "//plain",
       "expect": "refused",
       "message": [
-        "goal"
+        "goal not_nan_mul-result"
       ],
       "changes": [
         [
@@ -748,33 +748,6 @@
           "plain/src/lib.rt",
           null,
           "\nfn assigns_the_variable() {\n    let mut index = 0u8;\n    while index < 3 {\n        index += 1;\n    }\n}\n"
-        ]
-      ]
-    },
-    {
-      "name": "backwards",
-      "target": "//plain",
-      "expect": "proved",
-      "changes": [
-        [
-          "plain/src/lib.rt",
-          null,
-          "\nfn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        index -= 1;\n        sum ^= items[index];\n    }\n    sum\n}\n"
-        ]
-      ]
-    },
-    {
-      "name": "backwards-swapped",
-      "target": "//plain",
-      "expect": "refused",
-      "message": [
-        "in_bounds"
-      ],
-      "changes": [
-        [
-          "plain/src/lib.rt",
-          null,
-          "\nfn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        sum ^= items[index];\n        index -= 1;\n    }\n    sum\n}\n"
         ]
       ]
     },
@@ -1558,7 +1531,7 @@
         [
           "old/src/lib.rs",
           null,
-          "\nfn numbers() -> impl Iterator<Item = u8> {\n    (0..3).map(|it: u8| it + 1)\n}\n\nconst FINE: u8 = {\n    let _make = numbers;\n    3\n};\n"
+          "\nconst FINE: u8 = 3;\n"
         ],
         [
           "old/src/lib.rs",
@@ -1580,7 +1553,7 @@
         [
           "old/src/lib.rs",
           null,
-          "\nfn numbers() -> impl Iterator<Item = u8> {\n    (0..3).map(|it: u8| it + 1)\n}\n\nconst FINE: u8 = {\n    let _make = numbers;\n    3\n};\n"
+          "\nconst FINE: u8 = 3;\n"
         ],
         [
           "old/src/lib.rs",
@@ -1639,6 +1612,18 @@
           "script/src/main.rt",
           null,
           "\nfn main() {\n    println!(\"{:?}\", hours_and_minutes(135));\n    println!(\"{} {}\", SQUARES[5], SQUARES[15]);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "squares-in-the-dialect-without-const-eval",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\npub const SQUARES: [u8; 16] = {\n    let (mut all, mut i) = ([0; 16], 0);\n    while i < 16 {\n        all[i] = (i * i) as u8;\n        i += 1;\n    }\n    all\n};\n"
         ]
       ]
     },

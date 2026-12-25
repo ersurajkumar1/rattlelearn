@@ -236,6 +236,22 @@
       ]
     },
     {
+      "name": "bug-backwards-swapped",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/ranges",
+      "expect": "refused",
+      "message": [
+        "in_bounds"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/ranges/src/lib.rt",
+          "        index -= 1;\n        sum ^= items[index];",
+          "        sum ^= items[index];\n        index -= 1;"
+        ]
+      ]
+    },
+    {
       "name": "bug-latter",
       "in_rattle": true,
       "target": "//compiler/proving/proof-terms/tests/examples/calls",

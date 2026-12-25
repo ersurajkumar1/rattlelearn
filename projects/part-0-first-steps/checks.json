@@ -30,7 +30,7 @@
       "target": "//greeting",
       "expect": "refused",
       "message": [
-        "bazel"
+        "bazel/rules.bzl"
       ],
       "changes": [
         [
@@ -96,26 +96,46 @@
     {
       "name": "helpers-file-not-named",
       "target": "//max:a",
-      "expect": "proved",
+      "expect": "refused",
+      "message": [
+        "no `mod` line names this file"
+      ],
       "changes": [
         [
           "max/proofs/Helpers.antt",
-          "mod _ where\n",
-          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nwrong : 1 ≡ 2\nwrong = refl\n"
+          null,
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nright : 1 ≡ 1\nright = refl\n"
         ]
       ]
     },
     {
       "name": "helpers-file-named",
       "target": "//max:a",
+      "expect": "proved",
+      "changes": [
+        [
+          "max/proofs/Helpers.antt",
+          null,
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nright : 1 ≡ 1\nright = refl\n"
+        ],
+        [
+          "max/proofs/Lib.antt",
+          "use Rattle.a.crate.needs as needs",
+          "mod Helpers\nuse Rattle.a.crate.needs as needs"
+        ]
+      ]
+    },
+    {
+      "name": "helpers-file-wrong",
+      "target": "//max:a",
       "expect": "refused",
       "message": [
-        "Helpers"
+        "refl"
       ],
       "changes": [
         [
           "max/proofs/Helpers.antt",
-          "mod _ where\n",
+          null,
           "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nwrong : 1 ≡ 2\nwrong = refl\n"
         ],
         [
@@ -166,7 +186,8 @@
           null,
           "\nfn f(a: u8, b: u8, all: &[u8], i: usize) {\n    let sum = a + b;\n    let item = all[i];\n}\n"
         ]
-      ]
+      ],
+      "show": true
     },
     {
       "name": "question-mark-in-a-proof",
@@ -215,7 +236,7 @@
       "target": "//plain",
       "expect": "refused",
       "message": [
-        "error"
+        "`x` is not in scope"
       ],
       "changes": [
         [
