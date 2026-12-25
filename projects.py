@@ -51,12 +51,16 @@ def clean(log: str) -> str:
     return "\n".join(line for line in log.splitlines() if not noise.match(line))
 
 
+def own_files(project: Path) -> dict[str, str]:
+    found = [p for p in project.rglob("*") if p.suffix in {".rt", ".rs", ".antt", ".bazel"} and "bazel-" not in str(p)]
+    return {str(p.relative_to(project)): p.read_text() for p in found if p.is_file()}
+
+
 def run(name: str, only: list[str]) -> list[str]:
     """A check with "in_rattle" works in Rattle's own folder, and one with a "command" runs that in place of a build."""
     project, rattle = ROOT / name, Path(os.environ["RATTLE_WORKSPACE"])
     spec = json.loads((project / "checks.json").read_text())
-    paths = [p for p in project.rglob("*") if p.suffix in {".rt", ".rs", ".antt", ".bazel"} and "bazel-" not in str(p)]
-    own = {str(p.relative_to(project)): p.read_text() for p in paths if p.is_file()}
+    own = own_files(project)
     failed, summary, seen = [], [], []
     for check in [c for c in spec["checks"] if not only or c["name"] in only]:
         start = time.monotonic()
