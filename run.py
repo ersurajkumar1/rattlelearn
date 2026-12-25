@@ -35,6 +35,9 @@ def problem(case: dict, code: int, log: str, stdout: str | None) -> str | None:
         return f"it failed without the message {missing}" if missing else None
     if code != 0:
         return "it didn't build"
+    missing = [part for part in case.get("message", []) if part not in log]
+    if missing:
+        return f"it passed without the text {missing}"
     if case["expect"] == "output" and stdout != case["stdout"]:
         return f"it printed {stdout!r}"
     return None

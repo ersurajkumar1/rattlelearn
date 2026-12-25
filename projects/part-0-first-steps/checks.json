@@ -1,0 +1,329 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "own-program",
+      "target": "//own:program",
+      "expect": "output",
+      "run": "bazel-bin/own/program",
+      "stdout": "mine\n",
+      "changes": []
+    },
+    {
+      "name": "own-program-as-rs",
+      "target": "//rsapp",
+      "expect": "output",
+      "run": "bazel-bin/rsapp/rsapp",
+      "stdout": "mine\n",
+      "changes": []
+    },
+    {
+      "name": "app-with-greeting",
+      "target": "//app",
+      "expect": "output",
+      "run": "bazel-bin/app/app",
+      "stdout": "Hello from greeting\n",
+      "changes": []
+    },
+    {
+      "name": "load-without-rattle",
+      "target": "//greeting",
+      "expect": "refused",
+      "message": [
+        "bazel"
+      ],
+      "changes": [
+        [
+          "greeting/BUILD.bazel",
+          "load(\"@rattle//bazel:rules.bzl\", \"rattle_library\")",
+          "load(\"//bazel:rules.bzl\", \"rattle_library\")"
+        ]
+      ]
+    },
+    {
+      "name": "three-files",
+      "target": "//max:a",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "definition-swapped",
+      "target": "//max:a",
+      "expect": "refused",
+      "message": [
+        "max"
+      ],
+      "changes": [
+        [
+          "max/specs/Lib.antt",
+          "larger x y = cond (ltb x y) y x",
+          "larger x y = cond (ltb x y) x y"
+        ]
+      ]
+    },
+    {
+      "name": "definition-and-code-swapped",
+      "target": "//max:a",
+      "expect": "proved",
+      "changes": [
+        [
+          "max/specs/Lib.antt",
+          "larger x y = cond (ltb x y) y x",
+          "larger x y = cond (ltb x y) x y"
+        ],
+        [
+          "max/src/lib.rt",
+          "if x < y { y } else { x }",
+          "if x < y { x } else { y }"
+        ]
+      ]
+    },
+    {
+      "name": "code-swapped",
+      "target": "//max:a",
+      "expect": "refused",
+      "message": [
+        "max"
+      ],
+      "changes": [
+        [
+          "max/src/lib.rt",
+          "if x < y { y } else { x }",
+          "if x < y { x } else { y }"
+        ]
+      ]
+    },
+    {
+      "name": "helpers-file-not-named",
+      "target": "//max:a",
+      "expect": "proved",
+      "changes": [
+        [
+          "max/proofs/Helpers.antt",
+          "mod _ where\n",
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nwrong : 1 ≡ 2\nwrong = refl\n"
+        ]
+      ]
+    },
+    {
+      "name": "helpers-file-named",
+      "target": "//max:a",
+      "expect": "refused",
+      "message": [
+        "Helpers"
+      ],
+      "changes": [
+        [
+          "max/proofs/Helpers.antt",
+          "mod _ where\n",
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nwrong : 1 ≡ 2\nwrong = refl\n"
+        ],
+        [
+          "max/proofs/Lib.antt",
+          "use Rattle.a.crate.needs as needs",
+          "mod Helpers\nuse Rattle.a.crate.needs as needs"
+        ]
+      ]
+    },
+    {
+      "name": "missing-colon",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected `:`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Point { x u8 }\n"
+        ]
+      ]
+    },
+    {
+      "name": "with-colon",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Point { x: u8 }\n"
+        ]
+      ]
+    },
+    {
+      "name": "names-of-two-goals",
+      "target": "//bare",
+      "expect": "refused",
+      "message": [
+        "overflow_add-sum",
+        "in_bounds-all"
+      ],
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn f(a: u8, b: u8, all: &[u8], i: usize) {\n    let sum = a + b;\n    let item = all[i];\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "question-mark-in-a-proof",
+      "target": "//max:a",
+      "expect": "refused",
+      "message": [
+        "?"
+      ],
+      "changes": [
+        [
+          "max/proofs/Lib.antt",
+          "elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ]",
+          "?"
+        ]
+      ]
+    },
+    {
+      "name": "clause-without-spaces",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a+b"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f(a: u8, b: u8) -> u8\n    ensures { result ≡ a+b }\n{\n    if a < 100 && b < 100 { a + b } else { 0 }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "clause-with-spaces",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f(a: u8, b: u8) -> u8\n    requires { a + b < 256 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "letter-x-for-and",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f(a: u8, b: u8) -> u8\n    requires { (a ≡ 0) x (b ≡ 0) }\n{\n    a\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "sign-for-and",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f(a: u8, b: u8) -> u8\n    requires { (a ≡ 0) × (b ≡ 0) }\n{\n    a\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean-of-rust-in-plain-rattle",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "overflow_add"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8 {\n    (a + b) / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8\n    ensures { result ≡ (a + b) / 2 }\n{\n    ((a as u16 + b as u16) >> 1) as u8\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean-program",
+      "target": "//program",
+      "expect": "output",
+      "run": "bazel-bin/program/program; echo \"status $?\"",
+      "stdout": "mean = 150\nstatus 0\n",
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8\n    ensures { result ≡ (a + b) / 2 }\n{\n    ((a as u16 + b as u16) >> 1) as u8\n}\n\n#[unconfined]\nfn main() {\n    let m = mean(200, 100);\n    println!(\"mean = {m}\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean-changed-to-a",
+      "target": "//program",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8\n    ensures { result ≡ (a + b) / 2 }\n{\n    a\n}\n\n#[unconfined]\nfn main() {\n    let m = mean(200, 100);\n    println!(\"mean = {m}\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "proved-false-checks-nothing",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[total]\npub fn max(x: u8, y: u8) -> u8\n    ensures { result ≡ specs.larger x y }\n{\n    if x < y { x } else { y }\n}\n"
+        ],
+        [
+          "plain/BUILD.bazel",
+          "    name = \"plain\",",
+          "    name = \"plain\",\n    proved = False,"
+        ]
+      ]
+    },
+    {
+      "name": "proved-true-checks-it",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[total]\npub fn max(x: u8, y: u8) -> u8\n    ensures { result ≡ specs.larger x y }\n{\n    if x < y { x } else { y }\n}\n"
+        ]
+      ]
+    }
+  ]
+}

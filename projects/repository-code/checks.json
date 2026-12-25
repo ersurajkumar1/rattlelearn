@@ -1,0 +1,463 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "examples",
+      "in_rattle": true,
+      "command": "bazel build //compiler/proving/proof-terms/tests/examples/calls //compiler/proving/proof-terms/tests/examples/chars //compiler/proving/proof-terms/tests/examples/claims //compiler/proving/proof-terms/tests/examples/constants //compiler/proving/proof-terms/tests/examples/constants/counters //compiler/proving/proof-terms/tests/examples/constants/tables //compiler/proving/proof-terms/tests/examples/elements //compiler/proving/proof-terms/tests/examples/elements/matched //compiler/proving/proof-terms/tests/examples/elements/slices //compiler/proving/proof-terms/tests/examples/invariants/opened //compiler/proving/proof-terms/tests/examples/macros //compiler/proving/proof-terms/tests/examples/recursion/for_loops //compiler/proving/proof-terms/tests/examples/recursion/labels //compiler/proving/proof-terms/tests/examples/scalars //compiler/proving/proof-terms/tests/examples/scalars/checked //compiler/proving/proof-terms/tests/examples/scalars/counters //compiler/proving/proof-terms/tests/examples/scalars/listed_target //compiler/proving/proof-terms/tests/examples/scalars/lossy //compiler/proving/proof-terms/tests/examples/scalars/ranges //compiler/proving/proof-terms/tests/examples/tuples //compiler/proving/proof-terms/tests/examples/unasked/diverging //compiler/proving/proof-terms/tests/examples/unasked/patterns //compiler/proving/proof-terms/tests/examples/unasked/slice_patterns //tests/programs/separate/b //tests/programs/quadratic/roots //examples/rounding",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "programs",
+      "in_rattle": true,
+      "command": "bazel test --test_output=errors //tests/first_programs/bank/... //tests/first_programs/fraction_arithmetic/... //tests/first_programs/grocery_receipt/... //tests/first_programs/library_loans/... //tests/first_programs/life/... //tests/first_programs/maze/... //tests/first_programs/prime_explorer/... //tests/first_programs/rpn/... //tests/first_programs/sequences/... //tests/first_programs/settings_parser/... //tests/first_programs/shape_report/... //tests/first_programs/tic_tac_toe/... //tests/first_programs/todo/... //tests/first_programs/weekly_timesheet/... //tests/first_programs/word_frequency/... //tests/programs/hello/... //tests/programs/cat/... //tests/programs/quadratic/... //tests/programs/text/...",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "dialect-tests",
+      "in_rattle": true,
+      "command": "bazel test --test_output=errors //tests/dialect/conditions:all //tests/dialect/constants:all //tests/dialect/constants/text:all //tests/dialect/earliest:all //tests/dialect/late_temporaries:all //tests/dialect/loose:all //tests/dialect/mixed:all //tests/dialect/numbers:all //tests/dialect/rs_files:all //tests/dialect/panics:all",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "error-messages",
+      "in_rattle": true,
+      "command": "bazel test --test_output=errors //tests/errors:all //compiler/borrowck/tests:all //tests/language/errors:all //tests/dialect/constants/text:all",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "language-tests",
+      "in_rattle": true,
+      "command": "bazel test --test_output=errors //tests/language/macros/variables:all //tests/language/operators:all //tests/language/proved:all //tests/library/iterators:last_char_test //tests/library/text:encodings_test //tests/library/floats:casts_test",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "library-core",
+      "in_rattle": true,
+      "command": "bazel build //tests/programs/by_hand/clauses",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "bug-turns",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/counters",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt",
+          "{ result ≡ end }\n{\n    let mut count = 0;\n    for i in 0..end {\n        count += 1;",
+          "{ result ≡ end }\n{\n    let mut count = 0;\n    for i in 0..end {\n        count += 2;"
+        ]
+      ]
+    },
+    {
+      "name": "bug-mean",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/src/lib.rt",
+          "((a as u16 + b as u16) >> 1) as u8",
+          "((a as u16 + b as u16) >> 2) as u8"
+        ]
+      ]
+    },
+    {
+      "name": "bug-next-index",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/src/lib.rt",
+          "if next != length { next + 1 }",
+          "if next != length { next + 2 }"
+        ]
+      ]
+    },
+    {
+      "name": "bug-size",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/src/lib.rt",
+          "_ => Size { width: 0, height: 1 }",
+          "_ => Size { width: 0, height: 256 }"
+        ]
+      ]
+    },
+    {
+      "name": "bug-page",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/constants",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/constants/src/lib.rt",
+          "{ result ≡ 4096 }\n{\n    PAGE\n",
+          "{ result ≡ 4096 }\n{\n    PAGE + 1\n"
+        ]
+      ]
+    },
+    {
+      "name": "bug-from-byte",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/chars",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/chars/src/lib.rt",
+          "byte as char",
+          "'a'"
+        ]
+      ]
+    },
+    {
+      "name": "bug-is-small",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/chars",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/chars/src/lib.rt",
+          "letter <= '\\u{10ffff}'",
+          "letter < '\\u{10ffff}'"
+        ]
+      ]
+    },
+    {
+      "name": "bug-put",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/elements",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/elements/src/lib.rt",
+          "{ all.new ≡ specs.set all.old 1 value }\n{\n    all[1] = value",
+          "{ all.new ≡ specs.set all.old 1 value }\n{\n    all[2] = value"
+        ]
+      ]
+    },
+    {
+      "name": "bug-in-steps",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/recursion/labels",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/recursion/labels/src/lib.rt",
+          "        if count == limit {\n            break 'steps;",
+          "        if count == limit || count == 7 {\n            break 'steps;"
+        ]
+      ]
+    },
+    {
+      "name": "bug-set-middle",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "t.1 = 7;",
+          "t.1 = 8;"
+        ]
+      ]
+    },
+    {
+      "name": "bug-last",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "{ result ≡ t.2 }\n{\n    t.2",
+          "{ result ≡ t.2 }\n{\n    t.0"
+        ]
+      ]
+    },
+    {
+      "name": "bug-rotate",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/tuples",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/tuples/src/lib.rt",
+          "(b, c, d, a)",
+          "(b, d, c, a)"
+        ]
+      ]
+    },
+    {
+      "name": "bug-latter",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/calls",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/calls/src/lib.rt",
+          "latter(true, flag)",
+          "latter(false, flag)"
+        ]
+      ]
+    },
+    {
+      "name": "bug-as-word",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/listed_target",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/listed_target/src/main.rt",
+          "{ result ≡ n }\n{\n    n as usize",
+          "{ result ≡ n }\n{\n    n as usize / 2"
+        ]
+      ]
+    },
+    {
+      "name": "bug-toward-zero",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/lossy",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/lossy/src/lib.rt",
+          "2.75f64 as i64",
+          "3.75f64 as i64"
+        ]
+      ]
+    },
+    {
+      "name": "bug-too-bright",
+      "in_rattle": true,
+      "target": "//compiler/proving/proof-terms/tests/examples/scalars/lossy",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "compiler/proving/proof-terms/tests/examples/scalars/lossy/src/lib.rt",
+          "300.0f32 as u8",
+          "100.0f32 as u8"
+        ]
+      ]
+    },
+    {
+      "name": "bug-root",
+      "in_rattle": true,
+      "target": "//tests/programs/quadratic/roots",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/quadratic/roots/src/lib.rt",
+          "Some((discriminant.sqrt() - b) / (2.0 * a))",
+          "Some((discriminant.sqrt() + b) / (2.0 * a))"
+        ]
+      ]
+    },
+    {
+      "name": "bug-quadratic-main",
+      "in_rattle": true,
+      "target": "//tests/programs/quadratic",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/quadratic/src/main.rt",
+          "Some(x) => x as u8,",
+          "Some(_) => 2,"
+        ]
+      ]
+    },
+    {
+      "name": "bug-exp2",
+      "in_rattle": true,
+      "target": "//examples/rounding",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "examples/rounding/src/lib.rt",
+          "mend(x, y, 0x3b42_9d37, 0x3f80_4385)",
+          "mend(x, y, 0x3b42_9d37, 0x3f80_4386)"
+        ]
+      ]
+    },
+    {
+      "name": "bug-label",
+      "in_rattle": true,
+      "target": "//tests/programs/text",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/text/src/main.rt",
+          "format!(\"#{}\", n)",
+          "format!(\"{}\", n)"
+        ]
+      ]
+    },
+    {
+      "name": "bug-first-of-one",
+      "in_rattle": true,
+      "target": "//tests/programs/text",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/text/src/main.rt",
+          "text.push(c);\n    text.as_str().chars().next()",
+          "text.as_str().chars().next()"
+        ]
+      ]
+    },
+    {
+      "name": "bug-push-and-pop",
+      "in_rattle": true,
+      "target": "//tests/programs/text",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/text/src/main.rt",
+          "text.push(c);\n    text.pop()",
+          "text.pop()"
+        ]
+      ]
+    },
+    {
+      "name": "bug-middle",
+      "in_rattle": true,
+      "target": "//tests/language/proved",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/language/proved/src/main.rt",
+          "&all[start..end]",
+          "&all[..end]"
+        ]
+      ]
+    },
+    {
+      "name": "bug-checked",
+      "in_rattle": true,
+      "target": "//tests/programs/by_hand/clauses",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/by_hand/clauses/src/lib.rt",
+          "panics_only_if { n ≡ 0 }\n{\n    assert!(n != 0);",
+          "panics_only_if { n ≡ 0 }\n{\n    assert!(n != 1);"
+        ]
+      ]
+    },
+    {
+      "name": "bug-tally-new",
+      "in_rattle": true,
+      "target": "//tests/programs/separate/a",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "Tally { count }",
+          "Tally { count: 0 }"
+        ]
+      ]
+    },
+    {
+      "name": "bug-same",
+      "in_rattle": true,
+      "target": "//tests/dialect/rs_files",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tests/dialect/rs_files/src/native.rt",
+          "{ result ≡ value }\n{\n    value",
+          "{ result ≡ value }\n{\n    0"
+        ]
+      ]
+    }
+  ]
+}

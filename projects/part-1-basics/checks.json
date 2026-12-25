@@ -1,0 +1,1829 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "main-returns-u32",
+      "target": "//program",
+      "expect": "refused",
+      "message": [
+        "`u32` doesn't implement `Termination`"
+      ],
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() -> u32 {\n    0\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "main-returns-u8",
+      "target": "//program",
+      "expect": "proved",
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() -> u8 {\n    0\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "main-prints-without-mark",
+      "target": "//program",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"Hello!\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "main-prints-with-mark",
+      "target": "//program",
+      "expect": "output",
+      "run": "bazel-bin/program/program; echo \"status $?\"",
+      "stdout": "Hello!\nstatus 0\n",
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\n#[unconfined]\nfn main() {\n    println!(\"Hello!\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "main-exits-with-2",
+      "target": "//program",
+      "expect": "output",
+      "run": "bazel-bin/program/program; echo \"status $?\"",
+      "stdout": "status 2\n",
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() -> u8\n    ensures { result ≡ 2 }\n{\n    2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "main-exits-with-3-bug",
+      "target": "//program",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\nfn main() -> u8\n    ensures { result ≡ 2 }\n{\n    3\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "main-unconfined-with-ensures",
+      "target": "//program",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "program/src/main.rt",
+          null,
+          "\n#[unconfined]\nfn main() -> u8\n    ensures { result ≡ 2 }\n{\n    2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "loop-variable-not-mut",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a variable that isn't `mut` is assigned twice"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f() {\n    for index in 0..3u8 {\n        index = 1;\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "loop-variable-mut",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f() {\n    for mut index in 0..3u8 {\n        index = 1;\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "one-path-has-no-value",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this variable may not have been assigned"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn bad_assigned_on_one(c: bool) -> u8 { let x: u8; if c { x = 1; } x }\n"
+        ]
+      ]
+    },
+    {
+      "name": "each-path-has-a-value",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn assigned_on_each_path(c: bool) -> u8 { let x; if c { x = 1; } else { x = 2; } x }\n"
+        ]
+      ]
+    },
+    {
+      "name": "three-without-mut",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a variable that isn't `mut` is assigned twice"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn three() -> u8 {\n    let count = 1;\n    count += 2;\n    count\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "three-with-mut",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn three() -> u8 {\n    let mut count = 1;\n    count += 2;\n    count\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "price-both-ways-proved",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn with_mut() -> u32 {\n    let mut price = 100u32;\n    price = price - 20;\n    price = price / 2;\n    price\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn shadowed() -> u32 {\n    let price = 100u32;\n    let price = price - 20;\n    let price = price / 2;\n    price\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-variables",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "3\n40\n40\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn three() -> u8 {\n    let mut count = 1;\n    count += 2;\n    count\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn with_mut() -> u32 {\n    let mut price = 100u32;\n    price = price - 20;\n    price = price / 2;\n    price\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn shadowed() -> u32 {\n    let price = 100u32;\n    let price = price - 20;\n    let price = price / 2;\n    price\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", three());\n    println!(\"{:?}\", with_mut());\n    println!(\"{:?}\", shadowed());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean-converts-too-late",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "overflow_add"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8 {\n    ((a + b) as u16 / 2) as u8\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean-converts-first",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8 {\n    ((a as u16 + b as u16) / 2) as u8\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-integers",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "150\nNone\nSome(4294966784)\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8 {\n    ((a as u16 + b as u16) / 2) as u8\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", mean(200, 100));\n    println!(\"{:?}\", 8388608u32.checked_mul(512));\n    println!(\"{:?}\", 8388607u32.checked_mul(512));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mean-too-late-panics-in-the-dialect",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn mean(a: u8, b: u8) -> u8 {\n    ((a + b) as u16 / 2) as u8\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", mean(200, 100));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "bool-as-u8",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected `u8`, found `bool`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn types() -> u8 {\n    true\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "bool-cast",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn types() -> u8 {\n    true as u8\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "is-digit",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn is_digit(letter: char) -> bool {\n    '0' <= letter && letter <= '9'\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "double-may-be-nan",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn double(x: f64) -> f64 {\n    x * 2.0\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "double-allows-nan",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nuse std::num::MaybeNan;\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn double(x: f64) -> MaybeNan<f64> {\n    MaybeNan::new(x) * MaybeNan::new(2.0)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-chars",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "false\ntrue\ntrue\nfalse\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn is_digit(letter: char) -> bool {\n    '0' <= letter && letter <= '9'\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", is_digit('/'));\n    println!(\"{:?}\", is_digit('0'));\n    println!(\"{:?}\", is_digit('9'));\n    println!(\"{:?}\", is_digit(':'));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "chained-comparison",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "comparisons can't be chained"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn syntax(a: u8, b: u8) -> bool {\n    a < b < 3\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "comparison-with-and",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn syntax(a: u8, b: u8) -> bool {\n    a < b && b < 3\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-has-one-goal",
+      "target": "//bare",
+      "expect": "refused",
+      "message": [
+        "goal overflow_div-result"
+      ],
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn half(a: i32) -> i32 {\n    a / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-is-proved",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn half(a: i32) -> i32 {\n    a / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "seats-below-zero",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "overflow_sub"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn seats_left(seats: u8, taken: u8) -> u8 {\n    seats - taken\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "seats-checked",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn seats_left(seats: u8, taken: u8) -> u8 {\n    if taken <= seats { seats - taken } else { 0 }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "share-has-two-goals",
+      "target": "//bare",
+      "expect": "refused",
+      "message": [
+        "nonzero_div",
+        "overflow_div"
+      ],
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn share(total: i32, people: i32) -> i32 {\n    total / people\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "share-is-not-provable",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "nonzero_div",
+        "overflow_div"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn share(total: i32, people: i32) -> i32 {\n    total / people\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-operators",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "0\n3\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn seats_left(seats: u8, taken: u8) -> u8 {\n    if taken <= seats { seats - taken } else { 0 }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", seats_left(2, 5));\n    println!(\"{:?}\", seats_left(5, 2));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "share-panics-by-zero",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn share(total: i32, people: i32) -> i32 {\n    total / people\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", share(1, 0));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "share-panics-by-minus-one",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn share(total: i32, people: i32) -> i32 {\n    total / people\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", share(-2147483648, -1));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "total-wraps-with-no-goal",
+      "target": "//bare",
+      "expect": "proved",
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn total(price: u32, tax: u32) -> u32 {\n    price.wrapping_add(tax)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "total-checked",
+      "target": "//bare",
+      "expect": "proved",
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn total(price: u32, tax: u32) -> Option<u32> {\n    price.checked_add(tax)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-wrapping",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "4\n255\nNone\nNone\nSome(3)\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn total(price: u32, tax: u32) -> Option<u32> {\n    price.checked_add(tax)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", 250u8.wrapping_add(10));\n    println!(\"{:?}\", 250u8.saturating_add(10));\n    println!(\"{:?}\", 250u8.checked_add(10));\n    println!(\"{:?}\", total(4294967295, 2));\n    println!(\"{:?}\", total(1, 2));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "total-wrong-when-it-wraps",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "1\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn total(price: u32, tax: u32) -> u32 {\n    price.wrapping_add(tax)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", total(4294967295, 2));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "min",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn min(x: u8, y: u8) -> u8 {\n    if x < y { x } else { y }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-if",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "3\n5\n1\ntrue true false\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn min(x: u8, y: u8) -> u8 {\n    if x < y { x } else { y }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn next_index(index: usize, length: usize) -> usize {\n    let next = if index < length { index + 1 } else { 0 };\n    if next != length { next + 1 } else { next }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn check(hour: u32, minute: u32) -> bool {\n    hour > 23 || minute > 59\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{}\", min(5, 3));\n    println!(\"{}\", next_index(4, 5));\n    println!(\"{}\", next_index(5, 5));\n    println!(\"{} {} {}\", check(24, 0), check(9, 60), check(23, 59));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "match-misses-none",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this `match` doesn't cover `Option::None`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn patterns(value: Option<u8>) -> u8 {\n    match value {\n        Some(byte) => byte,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "match-covers-none",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn patterns(value: Option<u8>) -> u8 {\n    match value {\n        Some(byte) => byte,\n        None => 0,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "stars",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn stars(score: u8) -> u8 {\n    match score {\n        0..=49 => 1,\n        50..=89 => 2,\n        _ => 3,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-match",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "1 1 2 2 3\n0 30 45\n1\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn stars(score: u8) -> u8 {\n    match score {\n        0..=49 => 1,\n        50..=89 => 2,\n        _ => 3,\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn unpaid(worked: u32) -> u32 {\n    let unpaid_break = match worked {\n        0..=240 => 0,\n        241..=480 => 30,\n        _ => 45,\n    };\n    unpaid_break\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn of_both(first: Option<u8>, second: Option<u8>) -> u8 {\n    match (first, second) {\n        (Some(byte), Some(_)) => byte,\n        (None, _) => 1,\n        (_, None) => 2,\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {} {} {} {}\", stars(0), stars(49), stars(50), stars(89), stars(90));\n    println!(\"{} {} {}\", unpaid(240), unpaid(241), unpaid(600));\n    println!(\"{}\", of_both(None, None));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "for-variable-changed",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a variable that isn't `mut` is assigned twice"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn assigns_the_variable() {\n    for index in 0..3u8 {\n        index = 1;\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "while-in-its-place",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn assigns_the_variable() {\n    let mut index = 0u8;\n    while index < 3 {\n        index += 1;\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "backwards",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        index -= 1;\n        sum ^= items[index];\n    }\n    sum\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "backwards-swapped",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "in_bounds"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        sum ^= items[index];\n        index -= 1;\n    }\n    sum\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "backwards-swapped-panics",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn backwards(items: &[u8]) -> u8 {\n    let (mut index, mut sum) = (items.len(), 0);\n    while index > 0 {\n        sum ^= items[index];\n        index -= 1;\n    }\n    sum\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", backwards(&[1, 2, 3]));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-loops",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "3 3\n1 5\n[9, 12, 15, 18]\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn last_nonzero(rows: &[&[u8]]) -> u8 {\n    let mut found = 0;\n    'rows: for row in rows {\n        for &byte in *row {\n            if byte == 0 {\n                continue 'rows;\n            }\n            found = byte;\n        }\n    }\n    found\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn no_label(rows: &[&[u8]]) -> u8 {\n    let mut found = 0;\n    for row in rows {\n        for &byte in *row {\n            if byte == 0 {\n                continue;\n            }\n            found = byte;\n        }\n    }\n    found\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {}\", last_nonzero(&[&[1, 0, 5], &[2, 3]]), no_label(&[&[1, 0, 5], &[2, 3]]));\n    println!(\"{} {}\", last_nonzero(&[&[1, 0, 5], &[]]), no_label(&[&[1, 0, 5], &[]]));\n    println!(\"{:?}\", (9..=20usize).step_by(3).collect::<Vec<_>>());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "too-many-arguments",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this call takes 1 argument, but has 2"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nenum Op {\n    Add,\n    Shift(u8),\n}\n\nfn many(op: &Op) {\n    match op {\n        Op::Add => {}\n        Op::Shift(_) => {}\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn counts(op: Op) {\n    many(&op, 1);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "right-number-of-arguments",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nenum Op {\n    Add,\n    Shift(u8),\n}\n\nfn many(op: &Op) {\n    match op {\n        Op::Add => {}\n        Op::Shift(_) => {}\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn counts(op: Op) {\n    many(&op);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-with-semicolon",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected `u32`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn half(n: u32) -> u32 {\n    n / 2;\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "half-without-semicolon",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn half(n: u32) -> u32 {\n    n / 2\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-functions",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "(2, 15)\n6\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn hours_and_minutes(total: u32) -> (u32, u32) {\n    (total / 60, total % 60)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn gcd(a: u64, b: u64) -> u64 {\n    if b == 0 {\n        a\n    } else {\n        gcd(b, a % b)\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", hours_and_minutes(135));\n    println!(\"{:?}\", gcd(18, 12));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "array-against-slice",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected `[u8; 1]`, found `&[u8]`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn ordered_across_forms(left: [u8; 1], right: &[u8]) -> bool {\n    left < right\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "array-against-array",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn ordered_across_forms(left: [u8; 1], right: [u8; 1]) -> bool {\n    left < right\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "swap-a-pair",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn swap(pair: (u8, u8)) -> (u8, u8)\n    ensures { result ≡ (pair.1, pair.0) }\n{\n    (pair.1, pair.0)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "swap-forgotten-bug",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn swap(pair: (u8, u8)) -> (u8, u8)\n    ensures { result ≡ (pair.1, pair.0) }\n{\n    (pair.0, pair.1)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-tuples",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "(2, 3, 4, 1)\ntrue false true\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn rotate<T>(t: (T, T, T, T)) -> (T, T, T, T) {\n    let (a, b, c, d) = t;\n    (b, c, d, a)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn next(state: (bool, u8)) -> bool {\n    matches!(state, (true, 2) | (_, 3))\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", rotate((1, 2, 3, 4)));\n    println!(\"{} {} {}\", next((true, 2)), next((false, 2)), next((false, 3)));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "changes-items-in-the-loop",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this is assigned while it is borrowed"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn changes_the_items(items: &mut [u8; 2]) {\n    for item in items.iter() {\n        items[0] = *item;\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "changes-items-by-index",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn changes_the_items(items: &mut [u8; 2]) {\n    for index in 0..2 {\n        items[0] = items[index];\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "last-byte",
+      "target": "//bare",
+      "expect": "proved",
+      "changes": [
+        [
+          "bare/src/lib.rt",
+          null,
+          "\nfn last(bytes: &[u8]) -> u8 {\n    match bytes {\n        [] => 0,\n        [.., byte] => *byte,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-slices",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "0 9\n[20, 30]\n[0, 0] [0, 0] []\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn last(bytes: &[u8]) -> u8 {\n    match bytes {\n        [] => 0,\n        [.., byte] => *byte,\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn after_join(bytes: &[u8]) -> &[u8] {\n    match bytes {\n        [0] | [0, 0] => bytes,\n        [_, rest @ ..] => rest,\n        [] => bytes,\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {}\", last(&[]), last(&[7, 8, 9]));\n    println!(\"{:?}\", &[10, 20, 30, 40, 50][1..3]);\n    println!(\"{:?} {:?} {:?}\", after_join(&[0, 0]), after_join(&[0, 0, 0]), after_join(&[7]));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "text-is-not-a-string",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "expected `String`, found `&str`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f() {\n    let _owned: String = \"c\";\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "string-from-text",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f() {\n    let _owned: String = String::from(\"c\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "initial-cuts-a-character",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn initial(name: &str) -> &str {\n    &name[..1]\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "initial-works-for-all",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn initial(name: &str) -> Option<char> {\n    name.chars().next()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-strings",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "Some('A') Some('É') None\ntrue true true false false true\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn initial(name: &str) -> Option<char> {\n    name.chars().next()\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?} {:?} {:?}\", initial(\"Ada\"), initial(\"Éva\"), initial(\"\"));\n    let t = \"ab€\";\n    println!(\"{} {} {} {} {} {}\", t.is_char_boundary(0), t.is_char_boundary(1), t.is_char_boundary(2), t.is_char_boundary(3), t.is_char_boundary(4), t.is_char_boundary(5));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "initial-panics-empty",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn initial(name: &str) -> &str {\n    &name[..1]\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", initial(\"\"));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "initial-panics-accent",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn initial(name: &str) -> &str {\n    &name[..1]\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", initial(\"Éva\"));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "missing-fields",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "some fields are missing: `x` and `z`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Point {\n    x: u8,\n    y: u8,\n    z: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f() {\n    let _ = Point { y: 1 };\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "all-fields",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nstruct Point {\n    x: u8,\n    y: u8,\n    z: u8,\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn f() {\n    let _ = Point { x: 0, y: 1, z: 0 };\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "value-is-lost",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nstruct Link(u8);\n\nfn look(_link: &Link) {}\n\nfn bad_temporary(number: u8) {\n    look(&Link(number));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "value-can-be-dropped",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Drop)]\nstruct Link(u8);\n\nfn look(_link: &Link) {}\n\nfn bad_temporary(number: u8) {\n    look(&Link(number));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "is-before",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nstruct Time {\n    hour: u32,\n    minute: u32,\n}\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nimpl Time {\n    fn minutes(self) -> u32 {\n        self.hour * 60 + self.minute\n    }\n}\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nimpl Time {\n    fn is_before(self, other: Time) -> bool {\n        self.minutes() < other.minutes()\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-structs",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "true false false\n555 1020 465\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nstruct Time {\n    hour: u32,\n    minute: u32,\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl Time {\n    fn minutes(self) -> u32 {\n        self.hour * 60 + self.minute\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl Time {\n    fn is_before(self, other: Time) -> bool {\n        self.minutes() < other.minutes()\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {} {}\", Time { hour: 9, minute: 15 }.is_before(Time { hour: 17, minute: 0 }), Time { hour: 17, minute: 0 }.is_before(Time { hour: 9, minute: 15 }), Time { hour: 9, minute: 0 }.is_before(Time { hour: 9, minute: 0 }));\n    let (start, end) = (Time { hour: 9, minute: 15 }.minutes(), Time { hour: 17, minute: 0 }.minutes());\n    println!(\"{start} {end} {}\", end - start);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "variant-without-data",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "this call takes 1 argument, but has 0"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nenum Op {\n    Add,\n    Shift(u8),\n}\n\nfn many(op: &Op) {\n    match op {\n        Op::Add => {}\n        Op::Shift(_) => {}\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn counts() {\n    Op::Shift();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "variant-with-data",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Clone, Copy)]\nenum Op {\n    Add,\n    Shift(u8),\n}\n\nfn many(op: &Op) {\n    match op {\n        Op::Add => {}\n        Op::Shift(_) => {}\n    }\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn counts() {\n    Op::Shift(3);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "is-out",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nenum Status {\n    OnShelf,\n    Borrowed { card: u32, due_day: u32 },\n}\n"
+        ],
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nimpl Status {\n    fn is_out(&self) -> bool {\n        match self {\n            Status::OnShelf => false,\n            Status::Borrowed { .. } => true,\n        }\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "is-out-plain",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nenum Status {\n    OnShelf,\n    Borrowed { card: u32, due_day: u32 },\n}\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nimpl Status {\n    fn is_out(&self) -> bool {\n        match self {\n            Status::OnShelf => false,\n            Status::Borrowed { .. } => true,\n        }\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-enums",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "false true\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nenum Status {\n    OnShelf,\n    Borrowed { card: u32, due_day: u32 },\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl Status {\n    fn is_out(&self) -> bool {\n        match self {\n            Status::OnShelf => false,\n            Status::Borrowed { .. } => true,\n        }\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {}\", Status::OnShelf.is_out(), Status::Borrowed { card: 5, due_day: 24 }.is_out());\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "no-conversion-for-error",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`ReadOnly` doesn't implement `From<bool>`"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[derive(Drop)]\nstruct ReadOnly([u8; 4]);\n"
+        ],
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn no_conversion(result: Result<u8, bool>) -> Result<u8, ReadOnly> {\n    Ok(result?)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "same-error-type",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn no_conversion(result: Result<u8, bool>) -> Result<u8, bool> {\n    Ok(result?)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "first-or-zero",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[never_panics]\nfn first_or_zero(bytes: &[u8]) -> u8 {\n    bytes.get(0).copied().unwrap_or(0)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "first-unwrap-may-panic",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[never_panics]\nfn first_or_zero(bytes: &[u8]) -> u8 {\n    bytes.get(0).copied().unwrap()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "first-unwrap-panics",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn first_or_zero(bytes: &[u8]) -> u8 {\n    bytes.get(0).copied().unwrap()\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", first_or_zero(&[]));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-option",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "0 5\nOk(3)\nErr(TooLarge(12))\nErr(Empty)\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn first_or_zero(bytes: &[u8]) -> u8 {\n    bytes.get(0).copied().unwrap_or(0)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[derive(Debug)]\nstruct TooLarge(u8);\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[derive(Debug)]\nenum Failure {\n    Empty,\n    TooLarge(u8),\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nimpl From<TooLarge> for Failure {\n    fn from(it: TooLarge) -> Self {\n        Failure::TooLarge(it.0)\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn digit(value: u8) -> Result<u8, TooLarge> {\n    if value < 10 { Ok(value) } else { Err(TooLarge(value)) }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn first_digit(bytes: &[u8]) -> Result<u8, Failure> {\n    let first = bytes.get(0).copied().ok_or(Failure::Empty)?;\n    Ok(digit(first)?)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {}\", first_or_zero(&[]), first_or_zero(&[5, 6]));\n    println!(\"{:?}\", first_digit(&[3]));\n    println!(\"{:?}\", first_digit(&[12, 3]));\n    println!(\"{:?}\", first_digit(&[]));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "private-function",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`within` is private"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod outer {\n    pub mod inner {\n        pub(in crate::outer) fn within() {}\n    }\n}\n\nfn outside() {\n    outer::inner::within();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "public-function",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod outer {\n    pub mod inner {\n        pub fn within() {}\n    }\n}\n\nfn outside() {\n    outer::inner::within();\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "square-private",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "`sides` is private"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod square {\n    fn sides() -> u8 {\n        4\n    }\n}\n\nfn count() -> u8 {\n    square::sides()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "square-public",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmod square {\n    pub fn sides() -> u8 {\n        4\n    }\n}\n\nfn count() -> u8 {\n    square::sides()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "constant-overflows",
+      "target": "//old",
+      "expect": "refused",
+      "message": [
+        "computing this constant faulted: Overflow"
+      ],
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\nfn numbers() -> impl Iterator<Item = u8> {\n    (0..3).map(|it: u8| it + 1)\n}\n\nconst FINE: u8 = {\n    let _make = numbers;\n    3\n};\n"
+        ],
+        [
+          "old/src/lib.rs",
+          null,
+          "\nconst OVERFLOWS: u8 = FINE + 254;\n"
+        ],
+        [
+          "old/src/lib.rs",
+          null,
+          "\npub fn see() -> u8 {\n    OVERFLOWS\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "constant-fits",
+      "target": "//old",
+      "expect": "proved",
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\nfn numbers() -> impl Iterator<Item = u8> {\n    (0..3).map(|it: u8| it + 1)\n}\n\nconst FINE: u8 = {\n    let _make = numbers;\n    3\n};\n"
+        ],
+        [
+          "old/src/lib.rs",
+          null,
+          "\nconst LARGEST: u8 = FINE + 252;\n"
+        ],
+        [
+          "old/src/lib.rs",
+          null,
+          "\npub fn see() -> u8 {\n    LARGEST\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "hours-with-number",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn hours_and_minutes(total: u32) -> (u32, u32) {\n    (total / 60, total % 60)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "hours-with-name",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nconst MINUTES_PER_HOUR: u32 = 60;\n\nfn hours_and_minutes(total: u32) -> (u32, u32) {\n    (total / MINUTES_PER_HOUR, total % MINUTES_PER_HOUR)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-constants",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "(2, 15)\n25 225\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nconst MINUTES_PER_HOUR: u32 = 60;\n\nfn hours_and_minutes(total: u32) -> (u32, u32) {\n    (total / MINUTES_PER_HOUR, total % MINUTES_PER_HOUR)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\npub const SQUARES: [u8; 16] = {\n    let (mut all, mut i) = ([0; 16], 0);\n    while i < 16 {\n        all[i] = (i * i) as u8;\n        i += 1;\n    }\n    all\n};\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", hours_and_minutes(135));\n    println!(\"{} {}\", SQUARES[5], SQUARES[15]);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "squares-of-17",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub const SQUARES: [u8; 17] = {\n    let (mut all, mut i) = ([0; 17], 0);\n    while i < 17 {\n        all[i] = (i * i) as u8;\n        i += 1;\n    }\n    all\n};\n"
+        ]
+      ]
+    },
+    {
+      "name": "macro-cannot-see-x",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "nothing named `x` is in scope"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmacro_rules! reads_x {\n    () => { x };\n}\n\nfn a_macro_cannot_see_its_callers_variable(x: u8) -> u8 {\n    reads_x!()\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "macro-takes-x",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nmacro_rules! reads_x {\n    ($x:expr) => { $x };\n}\n\nfn a_macro_cannot_see_its_callers_variable(x: u8) -> u8 {\n    reads_x!(x)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "match-written-out",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn small(n: u8) -> bool {\n    match n {\n        0 | 1 => true,\n        _ => false,\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-macros",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "true true false\n42 14\n[] [0, 0, 0] [7, 8, 9]\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn small(n: u8) -> bool {\n    match n {\n        0 | 1 => true,\n        _ => false,\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nmacro_rules! double {\n    ($value:expr) => { $value * 2 };\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{} {} {}\", small(0), small(1), small(2));\n    println!(\"{} {}\", double!(21), double!(3 + 4));\n    println!(\"{:?} {:?} {:?}\", Vec::<u8>::new(), vec![0; 3], vec![7, 8, 9]);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "pick-with-a-comment",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "in_bounds-all"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n// The index must be less than the length of the list.\nfn pick(all: &[u8], index: usize) -> &u8 {\n    &all[index]\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "pick-with-a-contract",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn pick(all: &[u8], index: usize) -> &u8\n    requires { index < length all.now }\n{\n    &all[index]\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "before-never-panics",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[never_panics]\nfn before(n: u8) -> Option<u8> {\n    if n == 0 { None } else { Some(n - 1) }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "before-without-if-bug",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\n#[never_panics]\nfn before(n: u8) -> Option<u8> {\n    Some(n - 1)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "dial-contract",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn dial_setting(wanted: u16, plugged_in: bool, door_shut: bool) -> u16\n    panics_only_if { plugged_in ≡ false }\n{\n    if plugged_in {\n        wanted\n    } else if door_shut {\n        panic!(\"the oven has no power\")\n    } else {\n        panic!(\"the oven has no power and its door is open\")\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "dial-wrong-contract",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\npub fn dial_setting(wanted: u16, plugged_in: bool, door_shut: bool) -> u16\n    panics_only_if { door_shut ≡ false }\n{\n    if plugged_in {\n        wanted\n    } else if door_shut {\n        panic!(\"the oven has no power\")\n    } else {\n        panic!(\"the oven has no power and its door is open\")\n    }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-panics",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "None Some(4)\n7\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\n#[never_panics]\nfn before(n: u8) -> Option<u8> {\n    if n == 0 { None } else { Some(n - 1) }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\npub fn dial_setting(wanted: u16, plugged_in: bool, door_shut: bool) -> u16 {\n    if plugged_in {\n        wanted\n    } else if door_shut {\n        panic!(\"the oven has no power\")\n    } else {\n        panic!(\"the oven has no power and its door is open\")\n    }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?} {:?}\", before(0), before(5));\n    println!(\"{}\", dial_setting(7, true, false));\n}\n"
+        ]
+      ]
+    }
+  ]
+}

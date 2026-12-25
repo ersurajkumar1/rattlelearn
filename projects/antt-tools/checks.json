@@ -1,0 +1,51 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "antt-build",
+      "in_rattle": true,
+      "command": "cd ../antt && cargo build --release -p antt",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "antt-project",
+      "in_rattle": true,
+      "command": "mkdir -p /tmp/own && cd ../antt && ls && find . -name antt-project.json -not -path \"./target/*\" | head -20 && head -c 1500 README.md",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "antt-project.json"
+      ]
+    },
+    {
+      "name": "antt-lsp",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && python3 - <<'E'\nimport json, subprocess\nserver = subprocess.Popen([\"antt\", \"lsp\"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)\nbody = json.dumps({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"processId\": None, \"rootUri\": None, \"capabilities\": {}}}).encode()\nserver.stdin.write(b\"Content-Length: %d\\r\\n\\r\\n\" % len(body) + body)\nserver.stdin.flush()\nsize = int(server.stdout.readline().split(b\":\")[1])\nwhile server.stdout.readline().strip():\n    pass\nable = json.loads(server.stdout.read(size))[\"result\"][\"capabilities\"]\nprint(sorted(k for k in able if k.endswith(\"Provider\")))\nserver.kill()\nE",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "definitionProvider",
+        "hoverProvider",
+        "documentFormattingProvider"
+      ]
+    },
+    {
+      "name": "antt-help",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && antt --help 2>&1 | head -60; for c in check type nf info fmt; do antt $c --help > /dev/null 2>&1; echo \"$c $?\"; done",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "check"
+      ]
+    },
+    {
+      "name": "tree-sitter",
+      "in_rattle": true,
+      "command": "npm install --global tree-sitter-cli@0.25.10 1>&2 && cd ../antt/editors/tree-sitter && tree-sitter generate && tree-sitter test",
+      "expect": "proved",
+      "changes": []
+    }
+  ]
+}

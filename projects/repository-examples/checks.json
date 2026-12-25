@@ -1,0 +1,74 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "exprc",
+      "in_rattle": true,
+      "command": "bazel build //examples/exprc",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "zlib-blocks",
+      "in_rattle": true,
+      "command": "bazel build //examples/zlib/blocks",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "syntax-tests",
+      "in_rattle": true,
+      "command": "bazel build //compiler/syntax/tests:syntax_tests",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "bug-binop",
+      "in_rattle": true,
+      "target": "//examples/exprc",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "examples/exprc/src/expr.rt",
+          "BinOp::Add => x.wrapping_add(y)",
+          "BinOp::Add => x.wrapping_sub(y)"
+        ]
+      ]
+    },
+    {
+      "name": "bug-unop",
+      "in_rattle": true,
+      "target": "//examples/exprc",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "examples/exprc/src/expr.rt",
+          "UnOp::Not => !x",
+          "UnOp::Not => x"
+        ]
+      ]
+    },
+    {
+      "name": "bug-used",
+      "in_rattle": true,
+      "target": "//examples/zlib/blocks",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "examples/zlib/blocks/src/block.rt",
+          "requires { least ≤ length lengths.now }\n    ensures { (least ≤ result) × (result ≤ length lengths.now) }\n{\n",
+          "requires { least ≤ length lengths.now }\n    ensures { (least ≤ result) × (result ≤ length lengths.now) }\n{\n    if least > 0 {\n        return 0;\n    }\n"
+        ]
+      ]
+    }
+  ]
+}

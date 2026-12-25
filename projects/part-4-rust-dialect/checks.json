@@ -1,0 +1,664 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "drops-in-2015",
+      "target": "//editions:drops2015",
+      "expect": "output",
+      "run": "bazel-bin/editions/drops2015",
+      "stdout": "variable temporary parameter = 1\nvariable subject = 2\ntrue = unnamed\ntrue = named\n",
+      "changes": [
+        [
+          "editions/src/main.rs",
+          null,
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "drops-in-2018",
+      "target": "//editions:drops2018",
+      "expect": "output",
+      "run": "bazel-bin/editions/drops2018",
+      "stdout": "variable temporary parameter = 1\nvariable subject = 2\ntrue = unnamed\ntrue = named\n",
+      "changes": [
+        [
+          "editions/src/main.rs",
+          null,
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "drops-in-2021",
+      "target": "//editions:drops2021",
+      "expect": "output",
+      "run": "bazel-bin/editions/drops2021",
+      "stdout": "variable temporary parameter = 1\nvariable subject = 2\ntrue = unnamed\ntrue = named\n",
+      "changes": [
+        [
+          "editions/src/main.rs",
+          null,
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "drops-in-2024",
+      "target": "//editions:drops2024",
+      "expect": "output",
+      "run": "bazel-bin/editions/drops2024",
+      "stdout": "temporary variable parameter = 1\nsubject variable = 2\nfalse = unnamed\ntrue = named\n",
+      "changes": [
+        [
+          "editions/src/main.rs",
+          null,
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "drops-in-the-default",
+      "target": "//editions:drops",
+      "expect": "output",
+      "run": "bazel-bin/editions/drops",
+      "stdout": "temporary variable parameter = 1\nsubject variable = 2\nfalse = unnamed\ntrue = named\n",
+      "changes": [
+        [
+          "editions/src/main.rs",
+          null,
+          "\nuse std::sync::Mutex;\n\nstruct Loud(&'static str);\n\nimpl Loud {\n    fn get(&self) -> u8 {\n        1\n    }\n\n    fn none(&self) -> Option<u8> {\n        None\n    }\n}\n\nimpl Drop for Loud {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn tail(_parameter: Loud) -> u8 {\n    let _variable = Loud(\"variable\");\n    Loud(\"temporary\").get()\n}\n\nfn last_if_let() -> u8 {\n    let _variable = Loud(\"variable\");\n    if let Some(it) = Loud(\"subject\").none() { it } else { 2 }\n}\n\nfn unnamed() {\n    let lock = Mutex::new(None::<u8>);\n    if let Some(_) = *lock.lock().unwrap() {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn named() {\n    let lock = Mutex::new(None::<u8>);\n    let guard = lock.lock().unwrap();\n    if let Some(_) = *guard {\n    } else {\n        print!(\"{} \", lock.try_lock().is_err());\n    }\n}\n\nfn main() {\n    println!(\"= {}\", tail(Loud(\"parameter\")));\n    println!(\"= {}\", last_if_let());\n    unnamed();\n    println!(\"= unnamed\");\n    named();\n    println!(\"= named\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "token-is-forgotten",
+      "target": "//dialect",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          "#![dialect(Rust)]\n",
+          "#![dialect(Rust)]\n\nmod native {\n    #![dialect(Rattle)]\n\n    pub struct Token;\n}\n\nfn by_a_scope(_token: native::Token) {}\n"
+        ]
+      ],
+      "expect": "refused",
+      "message": [
+        "a value that can't be dropped is lost here"
+      ]
+    },
+    {
+      "name": "token-is-returned",
+      "target": "//dialect",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          "#![dialect(Rust)]\n",
+          "#![dialect(Rust)]\n\nmod native {\n    #![dialect(Rattle)]\n\n    pub struct Token;\n}\n\nfn by_a_scope(token: native::Token) -> native::Token {\n    token\n}\n"
+        ]
+      ],
+      "expect": "proved"
+    },
+    {
+      "name": "exact-half-without-if",
+      "target": "//mixed",
+      "changes": [
+        [
+          "mixed/src/ported.rt",
+          null,
+          "\npub fn exact_half(value: u8) -> Option<u8> {\n    Some(half(value))\n}\n"
+        ]
+      ],
+      "expect": "refused",
+      "message": [
+        "goal"
+      ]
+    },
+    {
+      "name": "exact-half-with-if",
+      "target": "//mixed",
+      "changes": [
+        [
+          "mixed/src/ported.rt",
+          null,
+          "\npub fn exact_half(value: u8) -> Option<u8> {\n    if value % 2 == 0 { Some(half(value)) } else { None }\n}\n"
+        ]
+      ],
+      "expect": "proved"
+    },
+    {
+      "name": "larger-wrong-but-safe",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn larger(a: u8, b: u8) -> u8 {\n    if a < b { a } else { b }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "larger-right",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn larger(a: u8, b: u8) -> u8 {\n    if a < b { b } else { a }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-larger",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "3\n5\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn wrong(a: u8, b: u8) -> u8 {\n    if a < b { a } else { b }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn larger(a: u8, b: u8) -> u8 {\n    if a < b { b } else { a }\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", wrong(3, 5));\n    println!(\"{:?}\", larger(3, 5));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "larger-wrong-with-contract",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "goal returns"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn larger(a: u8, b: u8) -> u8\n    ensures { result ≡ specs.larger a b }\n{\n    if a < b { a } else { b }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "larger-right-with-contract",
+      "target": "//plain",
+      "expect": "proved",
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn larger(a: u8, b: u8) -> u8\n    ensures { result ≡ specs.larger a b }\n{\n    if a < b { b } else { a }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "game-as-in-the-lesson",
+      "target": "//game",
+      "expect": "output",
+      "run": "bazel-bin/game/game",
+      "stdout": "Game 1: [4, 1, 4, 0, 8, 9, 6, 3, 2]\nX already has 4\nThere is no square 9\n  X | O | X\n  O | X | .\n  X | . | O\nX wins!\n\nGame 2: [0, 4, 8, 1, 7, 6, 2, 5, 3]\n  X | O | X\n  X | O | O\n  O | X | X\nIt's a draw.\n\n",
+      "changes": []
+    },
+    {
+      "name": "game-over-not-covered",
+      "target": "//game",
+      "expect": "refused",
+      "message": [
+        "this `match` doesn't cover `MoveError::GameOver`"
+      ],
+      "changes": [
+        [
+          "game/src/main.rt",
+          "enum MoveError {\n    OffBoard(usize),\n    Taken { square: usize, by: Player },\n}",
+          "enum MoveError {\n    OffBoard(usize),\n    Taken { square: usize, by: Player },\n    GameOver,\n}"
+        ],
+        [
+          "game/src/main.rt",
+          "Result<(), MoveError> {\n",
+          "Result<(), MoveError> {\n        if self.winner().is_some() {\n            return Err(MoveError::GameOver);\n        }\n"
+        ]
+      ]
+    },
+    {
+      "name": "game-over-refused-move",
+      "target": "//game",
+      "expect": "output",
+      "run": "bazel-bin/game/game | grep -c 'The game is over'",
+      "stdout": "1\n",
+      "changes": [
+        [
+          "game/src/main.rt",
+          "enum MoveError {\n    OffBoard(usize),\n    Taken { square: usize, by: Player },\n}",
+          "enum MoveError {\n    OffBoard(usize),\n    Taken { square: usize, by: Player },\n    GameOver,\n}"
+        ],
+        [
+          "game/src/main.rt",
+          "Result<(), MoveError> {\n",
+          "Result<(), MoveError> {\n        if self.winner().is_some() {\n            return Err(MoveError::GameOver);\n        }\n"
+        ],
+        [
+          "game/src/main.rt",
+          "                Ok(()) => {}\n",
+          "                Ok(()) => {}\n                Err(MoveError::GameOver) => println!(\"The game is over\"),\n"
+        ],
+        [
+          "game/src/main.rt",
+          "let games = [vec![4, 1, 4, 0, 8, 9, 6, 3, 2]",
+          "let games = [vec![4, 1, 4, 0, 8, 9, 6, 3, 2, 5]"
+        ]
+      ]
+    },
+    {
+      "name": "is-full",
+      "target": "//game",
+      "expect": "output",
+      "run": "bazel-bin/game/game | grep full",
+      "stdout": "full: false\nfull: true\n",
+      "changes": [
+        [
+          "game/src/main.rt",
+          "    fn winner(&self)",
+          "    fn is_full(&self) -> bool {\n        self.board.iter().all(|square| square.is_some())\n    }\n\n    fn winner(&self)"
+        ],
+        [
+          "game/src/main.rt",
+          "        game.print();\n",
+          "        game.print();\n        println!(\"full: {}\", game.is_full());\n"
+        ]
+      ]
+    },
+    {
+      "name": "next-in-the-dialect",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\npub fn next(n: u8) -> u8 {\n    if n == 255 { 0 } else { n + 1 }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "next-never-panics",
+      "target": "//tactic",
+      "expect": "proved",
+      "changes": [
+        [
+          "tactic/src/lib.rt",
+          null,
+          "\n#[never_panics]\npub fn next(n: u8) -> u8 {\n    if n == 255 { 0 } else { n + 1 }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "next-goals-with-no-tactic",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\n#[never_panics]\npub fn next(n: u8) -> u8 {\n    if n == 255 { 0 } else { n + 1 }\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "next-without-if-bug",
+      "target": "//tactic",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tactic/src/lib.rt",
+          null,
+          "\n#[never_panics]\npub fn next(n: u8) -> u8 {\n    n + 1\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "checked-panics-only-at-0",
+      "target": "//tactic",
+      "expect": "proved",
+      "changes": [
+        [
+          "tactic/src/lib.rt",
+          null,
+          "\npub fn checked(n: u8) -> u8\n    panics_only_if { n ≡ 0 }\n{\n    assert!(n != 0);\n    n - 1\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "checked-cannot-promise-never",
+      "target": "//tactic",
+      "expect": "refused",
+      "message": [
+        "goal"
+      ],
+      "changes": [
+        [
+          "tactic/src/lib.rt",
+          null,
+          "\n#[never_panics]\npub fn checked(n: u8) -> u8\n{\n    assert!(n != 0);\n    n - 1\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "checked-with-requires",
+      "target": "//tactic",
+      "expect": "proved",
+      "changes": [
+        [
+          "tactic/src/lib.rt",
+          null,
+          "\n#[never_panics]\npub fn checked(n: u8) -> u8\n    requires { ¬ (n ≡ 0) }\n{\n    assert!(n != 0);\n    n - 1\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "contract-in-rs",
+      "target": "//old",
+      "expect": "refused",
+      "message": [
+        "a `.rs` file can't have a contract or ghost code"
+      ],
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\nfn with_a_clause(a: u8) -> u8 requires { a < 9 } { a }\n"
+        ]
+      ]
+    },
+    {
+      "name": "contract-in-rt",
+      "target": "//dialect",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          "#![dialect(Rust)]\n",
+          "#![dialect(Rust)]\n\nfn with_a_clause(a: u8) -> u8 requires { a < 9 } { a }\n"
+        ]
+      ],
+      "expect": "proved"
+    },
+    {
+      "name": "add-in-plain-rattle",
+      "target": "//plain",
+      "expect": "refused",
+      "message": [
+        "overflow_add"
+      ],
+      "changes": [
+        [
+          "plain/src/lib.rt",
+          null,
+          "\nfn add(a: u8, b: u8) -> u8 {\n    a + b\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "add-in-the-dialect",
+      "target": "//dialect",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          "#![dialect(Rust)]\n",
+          "#![dialect(Rust)]\n\nfn add(a: u8, b: u8) -> u8 {\n    a + b\n}\n"
+        ]
+      ],
+      "expect": "proved"
+    },
+    {
+      "name": "add-panics",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn add(a: u8, b: u8) -> u8 {\n    a + b\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", add(200, 100));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "cfg-unix-in-rt",
+      "target": "//dialect",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\n#[cfg(unix)]\nfn only() {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "cfg-unix-in-rs",
+      "target": "//old",
+      "expect": "proved",
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\n#[cfg(unix)]\npub fn only() {}\n"
+        ]
+      ]
+    },
+    {
+      "name": "cfg-unix-in-rs-is-read",
+      "target": "//old",
+      "expect": "refused",
+      "message": [
+        "error"
+      ],
+      "changes": [
+        [
+          "old/src/lib.rs",
+          null,
+          "\n#[cfg(unix)]\npub fn only() -> u8 { true }\n"
+        ]
+      ]
+    },
+    {
+      "name": "mix-wraps",
+      "target": "//dialect",
+      "expect": "proved",
+      "changes": [
+        [
+          "dialect/src/lib.rt",
+          null,
+          "\nfn mix(hash: u32, byte: u8) -> u32 {\n    hash.wrapping_mul(31).wrapping_add(byte as u32)\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "mix-panics-after-a-few-bytes",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn mix(hash: u32, byte: u8) -> u32 {\n    hash * 31 + byte as u32\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut hash = 0u32;\n    for byte in b\"Hello, Rattle\" {\n        hash = mix(hash, *byte);\n    }\n    println!(\"{hash}\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-mix",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "1342782446\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn mix(hash: u32, byte: u8) -> u32 {\n    hash.wrapping_mul(31).wrapping_add(byte as u32)\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    let mut hash = 0u32;\n    for byte in b\"Hello, Rattle\" {\n        hash = mix(hash, *byte);\n    }\n    println!(\"{hash}\");\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-casts",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "255\n-3\n0\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", -1i32 as u8);\n    println!(\"{:?}\", -3.9f64 as i32);\n    println!(\"{:?}\", -5.0f32 as u8);\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "answers-rest",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "[8]\n[]\nstatus 0\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn rest(bytes: &[u8], start: usize) -> &[u8] {\n    &bytes[start..]\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", rest(&[7, 8], 1));\n    println!(\"{:?}\", rest(&[7, 8], 2));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "rest-panics-past-the-end",
+      "target": "//script",
+      "expect": "output",
+      "run": "bazel-bin/script/script; echo \"status $?\"",
+      "stdout": "status 132\n",
+      "changes": [
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn rest(bytes: &[u8], start: usize) -> &[u8] {\n    &bytes[start..]\n}\n"
+        ],
+        [
+          "script/src/main.rt",
+          null,
+          "\nfn main() {\n    println!(\"{:?}\", rest(&[7, 8], 3));\n}\n"
+        ]
+      ]
+    },
+    {
+      "name": "words-as-in-the-lesson",
+      "target": "//words",
+      "expect": "output",
+      "run": "bazel-bin/words/words",
+      "stdout": "Words: 31\nSentences: 4\nAverage word length: 3.94\nLongest word: lighthouse\n\nMost common words:\n1. the      #######\n2. was      ####\n3. and      ##\n4. fell     ##\n5. on       ##\n\nUsed only once: anyone, awake, keeper, lighthouse, long, longer, night, only, roof, still\n",
+      "changes": []
+    },
+    {
+      "name": "average-of-no-words",
+      "target": "//words",
+      "expect": "output",
+      "run": "bazel-bin/words/words | grep Average",
+      "stdout": "Average word length: none\n",
+      "changes": [
+        [
+          "words/src/main.rt",
+          "    println!(\n        \"Average word length: {:.2}\",\n        letters as f64 / words.len() as f64\n    );",
+          "    if words.is_empty() {\n        println!(\"Average word length: none\");\n    } else {\n        println!(\n            \"Average word length: {:.2}\",\n            letters as f64 / words.len() as f64\n        );\n    }"
+        ],
+        [
+          "words/src/main.rt",
+          "const TEXT: &str = \"The rain fell on the roof, and the rain fell on the road. \\\nThe road was long, and the night was longer. \\\nWas anyone still awake? Only the lighthouse keeper was!\";",
+          "const TEXT: &str = \"\";"
+        ]
+      ]
+    },
+    {
+      "name": "average-was-nan",
+      "target": "//words",
+      "expect": "output",
+      "run": "bazel-bin/words/words | grep Average",
+      "stdout": "Average word length: NaN\n",
+      "changes": [
+        [
+          "words/src/main.rt",
+          "const TEXT: &str = \"The rain fell on the roof, and the rain fell on the road. \\\nThe road was long, and the night was longer. \\\nWas anyone still awake? Only the lighthouse keeper was!\";",
+          "const TEXT: &str = \"\";"
+        ]
+      ]
+    },
+    {
+      "name": "empty-words-counted",
+      "target": "//words",
+      "expect": "output",
+      "run": "bazel-bin/words/words | grep Words",
+      "stdout": "Words: 3\n",
+      "changes": [
+        [
+          "words/src/main.rt",
+          "const TEXT: &str = \"The rain fell on the roof, and the rain fell on the road. \\\nThe road was long, and the night was longer. \\\nWas anyone still awake? Only the lighthouse keeper was!\";",
+          "const TEXT: &str = \"rain & road\";"
+        ]
+      ]
+    },
+    {
+      "name": "empty-words-left-out",
+      "target": "//words",
+      "expect": "output",
+      "run": "bazel-bin/words/words | grep Words",
+      "stdout": "Words: 2\n",
+      "changes": [
+        [
+          "words/src/main.rt",
+          "const TEXT: &str = \"The rain fell on the roof, and the rain fell on the road. \\\nThe road was long, and the night was longer. \\\nWas anyone still awake? Only the lighthouse keeper was!\";",
+          "const TEXT: &str = \"rain & road\";"
+        ],
+        [
+          "words/src/main.rt",
+          "    let words: Vec<String> = TEXT.split_whitespace().map(normalize).collect();",
+          "    let words: Vec<String> = TEXT\n        .split_whitespace()\n        .map(normalize)\n        .filter(|word| !word.is_empty())\n        .collect();"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "lessons": [],
+  "checks": [
+    {
+      "name": "hello",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/hello",
+      "expect": "output",
+      "changes": [],
+      "stdout": "hello\n"
+    },
+    {
+      "name": "cat",
+      "in_rattle": true,
+      "command": "echo hello | bazel run //tests/programs/cat",
+      "expect": "output",
+      "changes": [],
+      "stdout": "hello\n"
+    },
+    {
+      "name": "cat-empty",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/cat < /dev/null; echo \"status $?\"",
+      "expect": "output",
+      "changes": [],
+      "stdout": "status 0\n"
+    },
+    {
+      "name": "rpn",
+      "in_rattle": true,
+      "command": "bazel run //tests/first_programs/rpn",
+      "expect": "output",
+      "changes": [],
+      "stdout": "\"3 4 +\" = 7\n\"12 2 5 * - 7 *\" = 14\n\"-9 2 /\" = -4\n\"1 0 /\" failed: division by zero\n\"8 +\" failed: not enough operands for Plus\n\"2 two *\" failed: bad token 'two': invalid digit found in string\n\"1 2 3 +\" failed: leftover values: [1, 5]\n\"\" failed: empty expression\n"
+    },
+    {
+      "name": "rpn-three-answers",
+      "in_rattle": true,
+      "command": "bazel run //tests/first_programs/rpn",
+      "expect": "output",
+      "changes": [
+        [
+          "tests/first_programs/rpn/src/main.rt",
+          "    let inputs = [\"3 4 +\", \"12 2 5 * - 7 *\", \"-9 2 /\", \"1 0 /\", \"8 +\", \"2 two *\", \"1 2 3 +\", \"\"];",
+          "    let inputs = [\"10 2 3 + /\", \"4 4\", \"+ 1 2\"];"
+        ]
+      ],
+      "stdout": "\"10 2 3 + /\" = 2\n\"4 4\" failed: leftover values: [4, 4]\n\"+ 1 2\" failed: not enough operands for Plus\n"
+    },
+    {
+      "name": "cat-broken",
+      "in_rattle": true,
+      "command": "bazel build //tests/programs/cat",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/programs/cat/src/main.rt",
+          "bytes = bytes.split_at(written).1;",
+          "bytes = bytes.split_at(bytes.len()).1;"
+        ]
+      ],
+      "message": [
+        "write_all"
+      ]
+    },
+    {
+      "name": "build-a",
+      "in_rattle": true,
+      "command": "bazel build //tests/programs/separate/a",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "build-b",
+      "in_rattle": true,
+      "command": "bazel build //tests/programs/separate/b",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "stack-test",
+      "in_rattle": true,
+      "command": "bazel test //tests/runner/stack:stack_test --test_output=all",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "ok      stack::joins_threads",
+        "ok      stack::tests::starts_empty",
+        "ok      stack::tests::reads_private_fields",
+        "ok      stack::tests::nested::calls_both_impls_through_dyn",
+        "4 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "dev",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/separate/a:a.dev",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "a passes its trial"
+      ]
+    },
+    {
+      "name": "dev-only",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/separate/a:a.dev -- --only max",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "given --only max"
+      ]
+    },
+    {
+      "name": "dev-only-without-dashes",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/separate/a:a.dev --only max",
+      "expect": "refused",
+      "changes": [],
+      "message": [
+        "--only"
+      ]
+    },
+    {
+      "name": "dev-shows-open-goals",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/separate/a:a.dev",
+      "expect": "refused",
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "if x < y { y } else { x }",
+          "if x < y { x } else { y }"
+        ]
+      ],
+      "message": [
+        "goal returns"
+      ]
+    },
+    {
+      "name": "dev-short-output",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/separate/a:a.dev 2>&1 | grep -E '^error|^    goal'",
+      "expect": "proved",
+      "changes": [
+        [
+          "tests/programs/separate/a/src/lib.rt",
+          "if x < y { y } else { x }",
+          "if x < y { x } else { y }"
+        ]
+      ],
+      "message": [
+        "error",
+        "    goal"
+      ]
+    },
+    {
+      "name": "dev-tests",
+      "in_rattle": true,
+      "command": "bazel run //tests/runner/stack:stack.tests.dev",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "passes its trial"
+      ]
+    },
+    {
+      "name": "unproved-library",
+      "in_rattle": true,
+      "command": "bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "unproved-bank",
+      "in_rattle": true,
+      "command": "build/rattle build --unproved --crate-name bank --output build/bank \\\n    --library-crates core,os,access,heap,global,alloc,std \\\n    $(for c in core os access heap global alloc std; do echo $c=bazel-bin/library/$c/$c.rti; done) \\\n    bank=tests/first_programs/bank/src/main.rt,core,std",
+      "expect": "proved",
+      "changes": []
+    },
+    {
+      "name": "unproved-bank-run",
+      "in_rattle": true,
+      "command": "build/bank",
+      "expect": "output",
+      "changes": [],
+      "stdout": "transfer failed: needed 900.00 but had 55.25\ntransfer failed: no account with id 7\nmoved 0.05 from #2 to #1\n#1 Ines        95.30\n#2 Tomas       55.20\ntotal: 150.50\n"
+    },
+    {
+      "name": "unproved-watch",
+      "in_rattle": true,
+      "command": "timeout 20 build/rattle build --unproved --watch --crate-name bank --output build/bank \\\n    --library-crates core,os,access,heap,global,alloc,std \\\n    $(for c in core os access heap global alloc std; do echo $c=bazel-bin/library/$c/$c.rti; done) \\\n    bank=tests/first_programs/bank/src/main.rt,core,std; test $? = 124 && test -x build/bank && echo watched",
+      "expect": "proved",
+      "changes": [],
+      "message": [
+        "watched"
+      ]
+    },
+    {
+      "name": "format",
+      "in_rattle": true,
+      "command": "mkdir -p /tmp/fmt/src && printf 'fn   half(n:u32)->u32\\n  ensures {  result ≡ n  }\\n{ n/2 }\\n' > /tmp/fmt/src/main.rt && OLD=\"$PWD\" && cd /tmp/fmt && FILE=\"$PWD/src/main.rt\" && cd \"$OLD\" && bazel run //tools/format/cli:rattle_format -- \"$FILE\" 1>&2 && cat /tmp/fmt/src/main.rt",
+      "expect": "output",
+      "changes": [],
+      "stdout": "fn half(n: u32) -> u32\n    ensures {  result ≡ n  }\n{\n    n / 2\n}\n"
+    },
+    {
+      "name": "format-needs-full-path",
+      "in_rattle": true,
+      "command": "cp /tmp/fmt/src/main.rt tests/fmt.rt; bazel run //tools/format/cli:rattle_format -- tests/fmt.rt; code=$?; rm tests/fmt.rt; exit $code",
+      "expect": "refused",
+      "changes": [],
+      "message": [
+        "fmt.rt"
+      ]
+    },
+    {
+      "name": "skills",
+      "in_rattle": true,
+      "command": "cd .. && export HOME=/tmp/home && mkdir -p ~/.claude/skills && cp -r skills/rattle skills/antt ~/.claude/skills/ && ls ~/.claude/skills/*/SKILL.md",
+      "expect": "output",
+      "changes": [],
+      "stdout": "/tmp/home/.claude/skills/antt/SKILL.md\n/tmp/home/.claude/skills/rattle/SKILL.md\n"
+    }
+  ]
+}

@@ -33,8 +33,9 @@ def apply(files: dict[str, str], changes: list[list[str | None]]) -> dict[str, s
 
 
 def shell(command: list[str] | str, folder: Path, timeout: int) -> subprocess.CompletedProcess[str]:
+    program = "/bin/bash" if isinstance(command, str) else None
     return subprocess.run(
-        command, shell=isinstance(command, str), cwd=folder, capture_output=True, text=True, timeout=timeout
+        command, shell=bool(program), executable=program, cwd=folder, capture_output=True, text=True, timeout=timeout
     )
 
 
@@ -51,22 +52,25 @@ def clean(log: str) -> str:
 
 
 def run(name: str, only: list[str]) -> list[str]:
-    folder = ROOT / name
-    spec = json.loads((folder / "checks.json").read_text())
-    paths = [p for p in folder.rglob("*") if p.suffix in {".rt", ".antt"} and "bazel-" not in str(p)]
-    files = {str(p.relative_to(folder)): p.read_text() for p in paths}
+    """A check with "in_rattle" works in Rattle's own folder, and one with a "command" runs that in place of a build."""
+    project, rattle = ROOT / name, Path(os.environ["RATTLE_WORKSPACE"])
+    spec = json.loads((project / "checks.json").read_text())
+    paths = [p for p in project.rglob("*") if p.suffix in {".rt", ".rs", ".antt", ".bazel"} and "bazel-" not in str(p)]
+    own = {str(p.relative_to(project)): p.read_text() for p in paths if p.is_file()}
     failed, summary, seen = [], [], []
     for check in [c for c in spec["checks"] if not only or c["name"] in only]:
         start = time.monotonic()
+        folder = rattle if check.get("in_rattle") else project
+        files = {file: (rattle / file).read_text() for file, *_ in check["changes"]} if check.get("in_rattle") else own
         try:
             for file, text in apply(files, check["changes"]).items():
                 if (folder / file).read_text() != text:
                     (folder / file).write_text(text)
-            override = f"--override_module=rattle={os.environ['RATTLE_WORKSPACE']}"
-            build = shell(["bazel", "build", override, check["target"]], folder, 3600)
+            override = [] if check.get("in_rattle") else [f"--override_module=rattle={rattle}"]
+            build = shell(check.get("command") or ["bazel", "build", *override, *check["target"].split()], folder, 5400)
             stdout = None
             if build.returncode == 0 and check["expect"] == "output":
-                stdout = shell(check["run"], folder, 120).stdout
+                stdout = shell(check["run"], folder, 120).stdout if "run" in check else build.stdout
         finally:
             for file, text in files.items():
                 (folder / file).write_text(text)
