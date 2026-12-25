@@ -1618,7 +1618,10 @@
     {
       "name": "squares-in-the-dialect-without-const-eval",
       "target": "//dialect",
-      "expect": "proved",
+      "expect": "refused",
+      "message": [
+        "const_eval = True"
+      ],
       "changes": [
         [
           "dialect/src/lib.rt",

@@ -28,13 +28,13 @@
       "target": "//examples/exprc",
       "expect": "refused",
       "message": [
-        "goal"
+        "proofs/Expr.antt"
       ],
       "changes": [
         [
           "examples/exprc/src/expr.rt",
           "BinOp::Add => x.wrapping_add(y)",
-          "BinOp::Add => x.wrapping_sub(y)"
+          "BinOp::Add => x.wrapping_add(x)"
         ]
       ]
     },

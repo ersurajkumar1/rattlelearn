@@ -60,7 +60,7 @@
         ]
       ],
       "message": [
-        "write_all"
+        "proofs/Lib.antt"
       ]
     },
     {
@@ -128,13 +128,29 @@
       "expect": "refused",
       "changes": [
         [
+          "tests/programs/separate/a/proofs/Lib.antt",
+          "pub max {𝓁} : needs.max-needs {𝓁}\nmax = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }\n",
+          ""
+        ]
+      ],
+      "message": [
+        "goal returns"
+      ]
+    },
+    {
+      "name": "dev-refuses-a-bug",
+      "in_rattle": true,
+      "command": "bazel run //tests/programs/separate/a:a.dev",
+      "expect": "refused",
+      "changes": [
+        [
           "tests/programs/separate/a/src/lib.rt",
           "if x < y { y } else { x }",
           "if x < y { x } else { y }"
         ]
       ],
       "message": [
-        "goal returns"
+        "the goal does not follow"
       ]
     },
     {
@@ -144,15 +160,16 @@
       "expect": "proved",
       "changes": [
         [
-          "tests/programs/separate/a/src/lib.rt",
-          "if x < y { y } else { x }",
-          "if x < y { x } else { y }"
+          "tests/programs/separate/a/proofs/Lib.antt",
+          "pub max {𝓁} : needs.max-needs {𝓁}\nmax = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }\n",
+          ""
         ]
       ],
       "message": [
         "error",
         "    goal"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "dev-tests",

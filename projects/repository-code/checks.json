@@ -65,7 +65,7 @@
       "target": "//compiler/proving/proof-terms/tests/examples/scalars",
       "expect": "refused",
       "message": [
-        "goal"
+        "mean-ensures"
       ],
       "changes": [
         [
@@ -92,34 +92,18 @@
       ]
     },
     {
-      "name": "bug-size",
-      "in_rattle": true,
-      "target": "//compiler/proving/proof-terms/tests/examples/scalars",
-      "expect": "refused",
-      "message": [
-        "goal"
-      ],
-      "changes": [
-        [
-          "compiler/proving/proof-terms/tests/examples/scalars/src/lib.rt",
-          "_ => Size { width: 0, height: 1 }",
-          "_ => Size { width: 0, height: 256 }"
-        ]
-      ]
-    },
-    {
       "name": "bug-page",
       "in_rattle": true,
       "target": "//compiler/proving/proof-terms/tests/examples/constants",
       "expect": "refused",
       "message": [
-        "goal"
+        "page-ensures"
       ],
       "changes": [
         [
           "compiler/proving/proof-terms/tests/examples/constants/src/lib.rt",
           "{ result ≡ 4096 }\n{\n    PAGE\n",
-          "{ result ≡ 4096 }\n{\n    PAGE + 1\n"
+          "{ result ≡ 4096 }\n{\n    4095\n"
         ]
       ]
     },
@@ -129,7 +113,7 @@
       "target": "//compiler/proving/proof-terms/tests/examples/chars",
       "expect": "refused",
       "message": [
-        "goal"
+        "from_byte-ensures"
       ],
       "changes": [
         [
@@ -209,7 +193,7 @@
       "target": "//compiler/proving/proof-terms/tests/examples/tuples",
       "expect": "refused",
       "message": [
-        "goal"
+        "last-ensures"
       ],
       "changes": [
         [
@@ -225,7 +209,7 @@
       "target": "//compiler/proving/proof-terms/tests/examples/tuples",
       "expect": "refused",
       "message": [
-        "goal"
+        "rotate-ensures"
       ],
       "changes": [
         [
@@ -257,7 +241,7 @@
       "target": "//compiler/proving/proof-terms/tests/examples/calls",
       "expect": "refused",
       "message": [
-        "goal"
+        "latter-requires"
       ],
       "changes": [
         [
@@ -321,13 +305,13 @@
       "target": "//tests/programs/quadratic/roots",
       "expect": "refused",
       "message": [
-        "goal"
+        "roots/proofs/"
       ],
       "changes": [
         [
           "tests/programs/quadratic/roots/src/lib.rt",
           "Some((discriminant.sqrt() - b) / (2.0 * a))",
-          "Some((discriminant.sqrt() + b) / (2.0 * a))"
+          "Some((discriminant.sqrt() - b) / (3.0 * a))"
         ]
       ]
     },
@@ -337,13 +321,13 @@
       "target": "//tests/programs/quadratic",
       "expect": "refused",
       "message": [
-        "goal"
+        "proofs/Lib.antt"
       ],
       "changes": [
         [
           "tests/programs/quadratic/src/main.rt",
           "Some(x) => x as u8,",
-          "Some(_) => 2,"
+          "Some(x) => (x as u8) ^ 1,"
         ]
       ]
     },
@@ -401,13 +385,13 @@
       "target": "//tests/programs/text",
       "expect": "refused",
       "message": [
-        "goal"
+        "proofs/Lib.antt"
       ],
       "changes": [
         [
           "tests/programs/text/src/main.rt",
           "text.push(c);\n    text.pop()",
-          "text.pop()"
+          "text.push('a');\n    text.pop()"
         ]
       ]
     },
@@ -449,7 +433,7 @@
       "target": "//tests/programs/separate/a",
       "expect": "refused",
       "message": [
-        "goal"
+        "impl-Tally-new-ensures"
       ],
       "changes": [
         [

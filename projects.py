@@ -46,7 +46,7 @@ def annotate(kind: str, title: str, text: str) -> None:
 
 
 def clean(log: str) -> str:
-    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --|ERROR: |Target |FAILED: |found \d|Starting|Extracting|\d{4}/|\s+currently)")
+    noise = re.compile(r"^(INFO|Loading|Analyzing|Computing|DEBUG|\[|\s*$|Use --|Target |FAILED: |found \d|Starting|Extracting|\d{4}/|\s+currently)")
     log = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", log)
     return "\n".join(line for line in log.splitlines() if not noise.match(line))
 

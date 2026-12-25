@@ -104,7 +104,7 @@
         [
           "max/proofs/Helpers.antt",
           null,
-          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nright : 1 ≡ 1\nright = refl\n"
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nright : (n : ℕ) → n ≡ n\nright n = refl\n"
         ]
       ]
     },
@@ -116,7 +116,7 @@
         [
           "max/proofs/Helpers.antt",
           null,
-          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nright : 1 ≡ 1\nright = refl\n"
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nright : (n : ℕ) → n ≡ n\nright n = refl\n"
         ],
         [
           "max/proofs/Lib.antt",
@@ -130,13 +130,13 @@
       "target": "//max:a",
       "expect": "refused",
       "message": [
-        "refl"
+        "expected type"
       ],
       "changes": [
         [
           "max/proofs/Helpers.antt",
           null,
-          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nwrong : 1 ≡ 2\nwrong = refl\n"
+          "from Prim.Native.Nat use ℕ\nfrom std.Path use refl, ◌≡◌\n\nwrong : (n : ℕ) → n ≡ 0\nwrong n = refl\n"
         ],
         [
           "max/proofs/Lib.antt",

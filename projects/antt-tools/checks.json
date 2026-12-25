@@ -16,19 +16,21 @@
       "changes": [],
       "message": [
         "antt-project.json"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "antt-lsp",
       "in_rattle": true,
-      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && python3 - <<'E'\nimport json, subprocess\nserver = subprocess.Popen([\"antt\", \"lsp\"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)\nbody = json.dumps({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"processId\": None, \"rootUri\": None, \"capabilities\": {}}}).encode()\nserver.stdin.write(b\"Content-Length: %d\\r\\n\\r\\n\" % len(body) + body)\nserver.stdin.flush()\nsize = int(server.stdout.readline().split(b\":\")[1])\nwhile server.stdout.readline().strip():\n    pass\nable = json.loads(server.stdout.read(size))[\"result\"][\"capabilities\"]\nprint(sorted(k for k in able if k.endswith(\"Provider\")))\nserver.kill()\nE",
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && python3 - <<'E'\nimport json, subprocess\nserver = subprocess.Popen([\"antt\", \"lsp\"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)\nbody = json.dumps({\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {\"processId\": None, \"rootUri\": None, \"capabilities\": {\"textDocument\": {\"hover\": {}, \"definition\": {}, \"formatting\": {}, \"publishDiagnostics\": {}}}}}).encode()\nserver.stdin.write(b\"Content-Length: %d\\r\\n\\r\\n\" % len(body) + body)\nserver.stdin.flush()\nsize = int(server.stdout.readline().split(b\":\")[1])\nwhile server.stdout.readline().strip():\n    pass\nable = json.loads(server.stdout.read(size))[\"result\"][\"capabilities\"]\nprint(json.dumps(able))\nserver.kill()\nE",
       "expect": "proved",
       "changes": [],
       "message": [
         "definitionProvider",
         "hoverProvider",
         "documentFormattingProvider"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "antt-help",
@@ -38,7 +40,8 @@
       "changes": [],
       "message": [
         "check"
-      ]
+      ],
+      "show": true
     },
     {
       "name": "tree-sitter",
@@ -46,6 +49,46 @@
       "command": "npm install --global tree-sitter-cli@0.25.10 1>&2 && cd ../antt/editors/tree-sitter && tree-sitter generate && tree-sitter test",
       "expect": "proved",
       "changes": []
+    },
+    {
+      "name": "antt-check-holes",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && cd docs/primer && antt check --allow-holes src/Snippets.antt 2>&1",
+      "expect": "proved",
+      "changes": [],
+      "show": true
+    },
+    {
+      "name": "antt-type",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && cd docs/primer && antt type src/Snippets.antt zero-add 2>&1",
+      "expect": "proved",
+      "changes": [],
+      "show": true
+    },
+    {
+      "name": "antt-nf",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && cd docs/primer && antt nf src/Snippets.antt three 2>&1",
+      "expect": "proved",
+      "changes": [],
+      "show": true
+    },
+    {
+      "name": "antt-info",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && cd docs/primer && antt info src/Holes.antt:19:49 2>&1",
+      "expect": "proved",
+      "changes": [],
+      "show": true
+    },
+    {
+      "name": "antt-check-all",
+      "in_rattle": true,
+      "command": "cd ../antt && export PATH=\"$PWD/target/release:$PATH\" && cd docs/primer && antt check src 2>&1 | tail -5",
+      "expect": "proved",
+      "changes": [],
+      "show": true
     }
   ]
 }
