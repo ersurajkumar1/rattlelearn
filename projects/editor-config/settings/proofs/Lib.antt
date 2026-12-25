@@ -12,6 +12,7 @@ from std.Path use refl, ◌≡◌
 from Rattle.core.specs.Lemmas.Auto use auto
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 use Rattle.settings.crate.needs as needs
+from Prim.Native.Nat use ◌+◌
 
 pub value_of-returns-in_err-value {𝓁} : needs.value_of-returns-in_err-value-goal {𝓁}
 value_of-returns-in_err-value known n =
@@ -70,8 +71,6 @@ read_line-returns known after =
       (λ skipped. elim skipped [ inl empty ↦ grind empty | inr begins ↦ grind begins ])
       (rw no_size at known.value_of-size.ensures.value)
       (rw no_width at known.value_of-width.ensures.value)
-
-from Prim.Native.Nat use ◌+◌
 
 pub parse-loop-rest-init {𝓁} : needs.parse-loop-rest-init-goal {𝓁}
 parse-loop-rest-init known = (omega, nothing_read)

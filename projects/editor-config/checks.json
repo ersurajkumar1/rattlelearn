@@ -49,7 +49,7 @@
       "target": "//settings",
       "expect": "refused",
       "message": [
-        "parse-loop-rest-init"
+        "this `nothing_read` lands"
       ],
       "changes": [
         [
@@ -64,7 +64,7 @@
       "target": "//settings",
       "expect": "refused",
       "message": [
-        "read_line"
+        "has `72` (expected)"
       ],
       "changes": [
         [
@@ -79,7 +79,7 @@
       "target": "//settings",
       "expect": "refused",
       "message": [
-        "read_line"
+        "this `sets_font` lands"
       ],
       "changes": [
         [
